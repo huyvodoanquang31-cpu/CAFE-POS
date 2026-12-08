@@ -1,0 +1,231 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Roboto', sans-serif;
+}
+
+body {
+    background-color: #1e1e2d;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #3f4254;
+}
+
+.login-container {
+    display: flex;
+    width: 900px;
+    height: 550px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+/* BRAND SIDE (Cột Trái) */
+.brand-side {
+    flex: 1;
+    background: linear-gradient(135deg, #2c1810 0%, #4a2c11 100%);
+    color: #ffffff;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+
+.brand-icon {
+    font-size: 64px;
+    color: #e58e26;
+    margin-bottom: 20px;
+}
+
+.brand-side h1 {
+    font-size: 26px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    color: #f8b739;
+}
+
+.brand-side p {
+    font-size: 14px;
+    color: #d1ccc0;
+}
+
+.system-status {
+    position: absolute;
+    bottom: 25px;
+    font-size: 12px;
+    color: #2ed573;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 14px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #2ed573;
+    border-radius: 50%;
+}
+
+/* FORM SIDE (Cột Phải) */
+.form-side {
+    flex: 1.2;
+    padding: 40px 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.form-header h2 {
+    font-size: 22px;
+    color: #1e1e2d;
+    margin-bottom: 6px;
+}
+
+.form-header p {
+    font-size: 13px;
+    color: #a1a5b7;
+}
+
+/* ROLE SELECTOR */
+.role-selector {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.role-card {
+    flex: 1;
+    border: 2px solid #f1f1f5;
+    border-radius: 10px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #5e6278;
+}
+
+.role-card i {
+    font-size: 18px;
+}
+
+.role-card span {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.role-card:hover {
+    border-color: #e58e26;
+    color: #e58e26;
+}
+
+.role-card.active {
+    border-color: #e58e26;
+    background-color: #fff8ed;
+    color: #e58e26;
+}
+
+/* INPUT GROUPS */
+.input-group {
+    margin-bottom: 16px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 6px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+}
+
+.input-group input:focus {
+    border-color: #e58e26;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #a1a5b7;
+}
+
+/* OPTIONS */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.remember-me {
+    color: #5e6278;
+    cursor: pointer;
+}
+
+.forgot-pass {
+    color: #e58e26;
+    text-decoration: none;
+}
+
+.forgot-pass:hover {
+    text-decoration: underline;
+}
+
+/* BUTTON */
+.btn-login {
+    width: 100%;
+    padding: 14px;
+    background-color: #e58e26;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s;
+}
+
+.btn-login:hover {
+    background-color: #d97706;
+}
+
+.form-footer {
+    text-align: center;
+    font-size: 11px;
+    color: #a1a5b7;
+}
