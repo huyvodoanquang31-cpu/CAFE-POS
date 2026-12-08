@@ -1,0 +1,3373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CAFE POS - Hệ Thống Điều Hành Quán</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg-base: #0c0a09;
+            --bg-surface: #161311;
+            --bg-elevated: #201b18;
+            --bg-card: #28221e;
+            --border-subtle: rgba(245, 158, 11, 0.16);
+            --border-strong: rgba(245, 158, 11, 0.45);
+            --accent-amber: #f59e0b;
+            --accent-copper: #d97706;
+            --accent-mint: #10b981;
+            --accent-sky: #0ea5e9;
+            --text-main: #f5f2ef;
+            --text-muted: #a69b93;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+        }
+        
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(217, 119, 6, 0.09) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06) 0%, transparent 45%),
+                radial-gradient(rgba(245, 158, 11, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+            color: var(--text-main);
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* HEADER TRÊN CÙNG */
+        header {
+            height: 58px;
+            width: 100%;
+            background: rgba(22, 19, 17, 0.96);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            gap: 8px;
+            flex-shrink: 0;
+            z-index: 50;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex-shrink: 1;
+        }
+        .btn-toggle-sidebar {
+            display: none;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--accent-amber);
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .brand {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            background: linear-gradient(135deg, #fde68a, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            min-width: 0;
+        }
+        .brand i { -webkit-text-fill-color: #f59e0b; font-size: 18px; flex-shrink: 0; }
+        .cloud-pill {
+            font-size: 10.5px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #34d399;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-weight: 700;
+            -webkit-text-fill-color: #34d399;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            flex-shrink: 0;
+        }
+        .role-pill {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.08));
+            border: 1px solid var(--border-strong);
+            color: #fbbf24;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.12);
+        }
+        .role-pill span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .role-pill:hover {
+            background: rgba(245, 158, 11, 0.28);
+            transform: translateY(-1px);
+        }
+        .btn-top {
+            padding: 6px 11px;
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-main);
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .btn-top:hover { border-color: #ef4444; color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
+
+        /* KHUNG CHÍNH */
+        .app-shell {
+            flex: 1;
+            display: flex;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            min-height: 0;
+        }
+
+        /* SIDEBAR TRÁI */
+        .left-sidebar {
+            width: 250px;
+            background: rgba(22, 19, 17, 0.98);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            padding: 14px 10px;
+            gap: 6px;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: transform 0.25s ease;
+            z-index: 45;
+        }
+        .sidebar-section-title {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            padding: 6px 10px 4px;
+            font-weight: 700;
+        }
+        .sidebar-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 11px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .sidebar-item .icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--bg-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--accent-amber);
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .sidebar-item .item-texts { display: flex; flex-direction: column; min-width: 0; }
+        .sidebar-item .item-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+        .sidebar-item .item-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        
+        .sidebar-item:hover { background: var(--bg-elevated); border-color: rgba(255,255,255,0.06); }
+        .sidebar-item.active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.08));
+            border-color: var(--border-strong);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+        }
+        .sidebar-item.active .icon-box {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #120e0a;
+        }
+        .sidebar-item.active .item-title { color: #fbbf24; }
+        .sidebar-item.active .item-sub { color: #e5ded8; }
+
+        .sidebar-divider { height: 1px; background: var(--border-subtle); margin: 8px 4px; }
+
+        .sidebar-tool-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 11px;
+            color: var(--text-main);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .sidebar-tool-btn:hover { border-color: var(--accent-amber); transform: translateX(2px); }
+
+        /* KHU VỰC NỘI DUNG BÊN PHẢI */
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 280px 1fr 370px;
+            gap: 16px;
+            padding: 16px;
+            overflow: hidden;
+            min-width: 0;
+            min-height: 0;
+            max-width: 100%;
+        }
+        main.full-width-mode { grid-template-columns: 1fr !important; }
+        main.cashier-mode { grid-template-columns: 330px 1fr !important; }
+
+        .panel {
+            background: rgba(22, 19, 17, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 18px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 16px;
+            min-width: 0;
+            min-height: 0;
+            max-width: 100%;
+        }
+        .panel-header {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        /* NÚT THÊM / BỚT BÀN */
+        .table-manage-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .btn-table-ctrl {
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.12);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+        .btn-table-add { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+        .btn-table-add:hover { background: #10b981; color: #091510; }
+        .btn-table-rem { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+        .btn-table-rem:hover { background: #ef4444; color: #ffffff; }
+        
+        /* CỘT BÀN */
+        .table-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; overflow-y: auto; padding-right: 2px; min-height: 0; }
+        .table-card {
+            background: var(--bg-card);
+            border-radius: 13px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 1.5px solid rgba(255,255,255,0.06);
+            transition: all 0.2s;
+            user-select: none;
+            position: relative;
+            min-width: 0;
+        }
+        .table-card:hover { border-color: rgba(245, 158, 11, 0.45); transform: translateY(-2px); }
+        .table-card.occupied { border-color: rgba(16, 185, 129, 0.65); background: linear-gradient(145deg, #162b22, #1d352b); }
+        .table-card.active { border-color: #f59e0b; background: linear-gradient(145deg, #352515, #281c11); box-shadow: 0 4px 16px rgba(245, 158, 11, 0.2); }
+
+        /* CỘT THỰC ĐƠN, PHÂN LOẠI & NHÓM TỔNG */
+        .menu-panel-bg {
+            background: 
+                linear-gradient(160deg, rgba(22, 19, 17, 0.92), rgba(12, 10, 9, 0.96)),
+                url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1200&auto=format&fit=crop') center/cover;
+        }
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            max-width: 100%;
+        }
+        .cat-pill-btn {
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .cat-pill-btn:hover { border-color: var(--accent-amber); color: var(--text-main); }
+        .cat-pill-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #120e0a;
+            border-color: transparent;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.25);
+        }
+        .cat-badge {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .menu-scroll-container { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
+        .menu-group-section { margin-bottom: 14px; }
+        .menu-group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 7px;
+            border-bottom: 1.5px solid rgba(245, 158, 11, 0.35);
+        }
+        .menu-group-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .menu-group-count {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-elevated);
+            padding: 3px 9px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        .menu-group-divider {
+            border: none;
+            border-top: 1px dashed rgba(255, 255, 255, 0.18);
+            margin: 18px 0 8px;
+        }
+
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-content: start; }
+        .product-card {
+            background: rgba(32, 27, 24, 0.92);
+            backdrop-filter: blur(6px);
+            border-radius: 14px;
+            padding: 9px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.07);
+            transition: all 0.2s;
+            user-select: none;
+            min-width: 0;
+        }
+        .product-card:hover { border-color: var(--accent-amber); transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0,0,0,0.45); }
+        .product-card:active { transform: scale(0.96); }
+        .product-card img { width: 100%; height: 92px; object-fit: cover; border-radius: 10px; margin-bottom: 7px; display: block; }
+        .product-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--text-main); }
+
+        /* CỘT ĐƠN HÀNG: MÓN ĐANG ĐẶT (TRÊN) & MÓN ĐÃ ĐẶT (DƯỚI) */
+        .order-section-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 7px;
+            padding: 4px 8px;
+            border-radius: 7px;
+        }
+        .order-section-label.pending-label {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.12);
+            border-left: 3px solid #f59e0b;
+        }
+        .order-section-label.ordered-label {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid #10b981;
+            margin-top: 12px;
+        }
+        .order-row {
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: var(--bg-elevated);
+            border-radius: 13px;
+            border: 1px solid rgba(255,255,255,0.06);
+            gap: 8px;
+        }
+        .order-row.ordered-row {
+            background: rgba(22, 34, 29, 0.78);
+            border-color: rgba(16, 185, 129, 0.24);
+        }
+        .order-row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .order-row-info { flex: 1; min-width: 0; }
+        .order-row-info .item-name { font-size: 13px; font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .order-row-info .item-unit-price { font-size: 11px; color: var(--text-muted); }
+        .qty-controls { display: flex; align-items: center; gap: 5px; background: var(--bg-base); padding: 3px 5px; border-radius: 8px; border: 1px solid var(--border-subtle); flex-shrink: 0; }
+        .qty-btn { width: 24px; height: 24px; border: none; border-radius: 6px; background: var(--accent-copper); color: white; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .qty-btn.minus { background: #37302c; }
+        .qty-val { font-size: 13px; font-weight: 700; min-width: 18px; text-align: center; }
+        .order-row-total { font-weight: 700; color: #34d399; font-size: 12.5px; min-width: 68px; text-align: right; flex-shrink: 0; }
+
+        .ordered-qty-pill {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 3px 9px;
+            border-radius: 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .ordered-note-text {
+            font-size: 11.5px;
+            color: #fbbf24;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .order-note-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-base);
+            border: 1px dashed rgba(245, 158, 11, 0.35);
+            border-radius: 8px;
+            padding: 5px 9px;
+        }
+        .order-note-box i { font-size: 11px; color: #fbbf24; flex-shrink: 0; }
+        .order-note-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fde68a;
+            font-size: 12px;
+            outline: none;
+            min-width: 0;
+        }
+        .order-note-input::placeholder { color: #8c7f75; }
+
+        .kitchen-note-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fbbf24;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* KHUNG FEEDBACK KHIẾU NẠI Ở PHẦN KHÁCH HÀNG */
+        .customer-feedback-box {
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+        .customer-feedback-box textarea {
+            width: 100%;
+            min-height: 54px;
+            padding: 8px 10px;
+            background: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 12px;
+            resize: vertical;
+            outline: none;
+            margin-top: 6px;
+        }
+        .customer-feedback-box textarea:focus { border-color: var(--accent-amber); }
+
+        /* KHU VỰC PHA CHẾ */
+        .kitchen-layout { display: grid; grid-template-columns: 270px 1fr; gap: 16px; height: 100%; overflow: hidden; min-height: 0; }
+        .kitchen-sidebar { border-right: 1px solid var(--border-subtle); padding-right: 14px; overflow-y: auto; min-height: 0; }
+        .kitchen-main { display: flex; flex-direction: column; overflow-y: auto; padding-right: 4px; min-height: 0; }
+
+        /* QUẢN LÝ PHÂN LOẠI TRONG KẾ TOÁN */
+        .cat-manager-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 18px;
+            width: 100%;
+            max-width: 100%;
+        }
+        .cat-manager-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .cat-add-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex: 1;
+            min-width: 240px;
+        }
+        .cat-add-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 11px;
+            background: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            color: white;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+        }
+        .cat-add-row button {
+            padding: 8px 13px;
+            background: #f59e0b;
+            color: #120e0a;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .cat-chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .cat-chip-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-base);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        .cat-chip-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 2px 4px;
+            border-radius: 5px;
+            transition: all 0.15s;
+        }
+        .cat-chip-btn.edit { color: #38bdf8; }
+        .cat-chip-btn.edit:hover { background: rgba(56, 189, 248, 0.18); }
+        .cat-chip-btn.del { color: #f87171; }
+        .cat-chip-btn.del:hover { background: rgba(239, 68, 68, 0.18); }
+
+        /* BẢNG DỮ LIỆU KẾ TOÁN & QUẢN LÝ */
+        .full-view-panel { width: 100%; max-width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; padding-right: 2px; min-height: 0; }
+        .table-scroll-wrap { width: 100%; max-width: 100%; overflow-x: auto; border-radius: 14px; border: 1px solid var(--border-subtle); -webkit-overflow-scrolling: touch; }
+        .data-table { width: 100%; border-collapse: collapse; min-width: 680px; }
+        .data-table th, .data-table td { border-bottom: 1px solid var(--border-subtle); padding: 12px 14px; text-align: left; font-size: 13px; vertical-align: middle; }
+        .data-table th { background: var(--bg-elevated); color: #fbbf24; font-weight: 700; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.025); }
+        .stock-form-box {
+            display: flex;
+            gap: 10px;
+            background: var(--bg-elevated);
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border-subtle);
+            flex-wrap: wrap;
+            align-items: center;
+            width: 100%;
+            max-width: 100%;
+        }
+        .stock-form-box input, .stock-form-box select {
+            padding: 10px 12px;
+            background: var(--bg-base);
+            border: 1px solid var(--border-subtle);
+            color: white;
+            border-radius: 9px;
+            flex: 1;
+            min-width: 150px;
+            max-width: 100%;
+            outline: none;
+            font-size: 13px;
+        }
+        .stock-form-box input:focus, .stock-form-box select:focus { border-color: var(--accent-amber); }
+
+        .btn-prod-del {
+            padding: 6px 10px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .btn-prod-del:hover { background: #ef4444; color: #ffffff; }
+
+        /* CSKH KHIẾU NẠI TRONG QUẢN LÝ */
+        .feedback-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            padding: 14px;
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 100%;
+        }
+        .feedback-card.resolved { border-color: rgba(16, 185, 129, 0.35); opacity: 0.85; }
+        .feedback-status-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
+        .status-pending { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .status-resolved { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+        /* CSS NÚT CHẤM CÔNG & CHỈNH SỬA NHÂN VIÊN */
+        .action-btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .btn-checkin { padding: 7px 12px; background: #0284c7; color: #ffffff; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px; min-width: 138px; transition: all 0.2s ease; }
+        .btn-checkin:hover { background: #0369a1; }
+        .btn-checkin.checked { background: #3f3834; color: #a69b93; }
+        .btn-user-edit { padding: 7px 11px; background: rgba(245, 158, 11, 0.16); border: 1px solid var(--border-strong); color: #fbbf24; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px; transition: all 0.2s; }
+        .btn-user-edit:hover { background: #f59e0b; color: #120e0a; }
+        .btn-user-del { padding: 7px 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px; transition: all 0.2s; }
+        .btn-user-del:hover { background: #ef4444; color: #ffffff; }
+
+        /* KHUNG QUẢN LÝ TIỀN CA THU NGÂN */
+        .shift-stat-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 12.5px; border-bottom: 1px dashed rgba(255,255,255,0.08); }
+        .btn-edit-mini { background: rgba(245, 158, 11, 0.12); border: 1px solid var(--border-strong); color: #fbbf24; padding: 3px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; }
+
+        .btn-action { width: 100%; padding: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #120e0a; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; margin-top: 8px; font-size: 13px; transition: all 0.2s; }
+        .btn-action:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+        .btn-action.kitchen-notified,
+        .btn-action:disabled {
+            background: #2b2623 !important;
+            color: #8c8279 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            cursor: not-allowed !important;
+            opacity: 0.85;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        .pay-btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .pay-btn-group .btn-action { margin-top: 0; font-size: 12px; padding: 11px 6px; }
+
+        /* MODAL CHUNG & Ô MẬT KHẨU CÓ NÚT CON MẮT */
+        .custom-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 1000; justify-content: center; align-items: center; padding: 12px; }
+        .custom-modal-content { background: var(--bg-surface); width: 460px; max-width: 100%; max-height: 92vh; overflow-y: auto; border-radius: 18px; padding: 20px; border: 1px solid var(--border-strong); position: relative; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
+        .custom-modal-content.xl-modal { width: 920px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 12px; background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 10px; color: white; outline: none; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--accent-amber); }
+
+        .password-field-wrap { position: relative; display: flex; align-items: center; width: 100%; }
+        .password-field-wrap input { width: 100%; padding-right: 42px !important; }
+        .btn-toggle-pass {
+            position: absolute;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+        .btn-toggle-pass:hover { color: var(--accent-amber); }
+
+        /* MODAL THÔNG TIN CÁ NHÂN & GÓI NÂNG CẤP 3 CỘT */
+        .profile-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        .profile-cell {
+            background: var(--bg-base);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+        .profile-cell.span-2 { grid-column: span 2; }
+        .profile-cell span { font-size: 11px; color: var(--text-muted); }
+        .profile-cell strong { font-size: 13.5px; color: var(--text-main); word-break: break-word; }
+
+        .upgrade-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 10px;
+            align-items: stretch;
+        }
+        .plan-card {
+            background: var(--bg-elevated);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.22s ease;
+            min-width: 0;
+        }
+        .plan-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+        .plan-card.popular {
+            border-color: #f59e0b;
+            background: linear-gradient(155deg, rgba(245, 158, 11, 0.16), rgba(32, 27, 24, 0.96));
+            box-shadow: 0 10px 26px rgba(245, 158, 11, 0.14);
+        }
+        .plan-card.current-plan {
+            border-color: #10b981;
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.18);
+        }
+        .plan-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .plan-title { font-size: 15px; font-weight: 800; color: #fbbf24; }
+        .plan-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 20px;
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            white-space: nowrap;
+        }
+        .plan-card.current-plan .plan-badge {
+            background: rgba(16, 185, 129, 0.22);
+            color: #34d399;
+        }
+        .plan-price-box {
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .plan-price { font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.4px; }
+        .plan-cycle { font-size: 12px; color: var(--text-muted); }
+        .plan-list { list-style: none; font-size: 12.5px; color: var(--text-main); margin-bottom: 16px; }
+        .plan-list li { padding: 5px 0; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+        .plan-list li i { color: #10b981; font-size: 12px; margin-top: 3px; flex-shrink: 0; }
+
+        /* LỚP PHỦ KHI MỞ SIDEBAR TRÊN ĐIỆN THOẠI */
+        .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 40; }
+        .sidebar-backdrop.show { display: block; }
+
+        /* THANH ĐIỀU HƯỚNG DƯỚI ĐÁY CHO ĐIỆN THOẠI */
+        .mobile-bottom-nav {
+            display: none;
+            height: 58px;
+            width: 100%;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+            z-index: 30;
+        }
+        .mobile-nav-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+        }
+        .mobile-nav-btn i { font-size: 16px; }
+        .mobile-nav-btn.active { color: #fbbf24; background: rgba(245, 158, 11, 0.1); border-top: 2px solid #f59e0b; }
+        .mobile-badge {
+            position: absolute;
+            top: 4px;
+            right: calc(50% - 25px);
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        /* RESPONSIVE CHO ĐIỆN THOẠI & TABLET */
+        @media (max-width: 900px) {
+            header {
+                height: 54px;
+                padding: 0 10px;
+                gap: 6px;
+            }
+            .header-left { gap: 6px; }
+            .btn-toggle-sidebar { display: inline-flex; width: 32px; height: 32px; font-size: 14px; }
+            .brand { font-size: 14px; gap: 5px; }
+            .brand i { font-size: 15px; }
+            .cloud-pill { font-size: 9.5px; padding: 2px 7px; }
+            .user-nav { gap: 5px; }
+            .role-pill {
+                font-size: 11px;
+                padding: 4px 9px;
+                max-width: 128px;
+            }
+            .btn-top {
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+            .btn-top .btn-logout-label { display: none; }
+
+            .left-sidebar {
+                position: fixed;
+                top: 54px;
+                bottom: 0;
+                left: 0;
+                width: 260px;
+                max-width: 82vw;
+                transform: translateX(-100%);
+                box-shadow: 6px 0 24px rgba(0,0,0,0.75);
+            }
+            .left-sidebar.open { transform: translateX(0); }
+
+            main, main.cashier-mode, main.full-width-mode {
+                display: flex !important;
+                flex-direction: column;
+                padding: 8px;
+                gap: 8px;
+                width: 100%;
+                max-width: 100vw;
+            }
+
+            .panel {
+                padding: 12px;
+                border-radius: 14px;
+            }
+            .panel.mobile-tab-panel { display: none !important; flex: 1; height: 100%; width: 100%; overflow-y: auto; }
+            .panel.mobile-tab-panel.mobile-active { display: flex !important; }
+            .panel.full-screen-mobile { flex: 1; height: 100%; width: 100%; }
+
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .product-card img { height: 82px; }
+
+            .kitchen-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 10px; }
+            .kitchen-sidebar { border-right: none; border-bottom: 1px solid var(--border-subtle); padding-right: 0; padding-bottom: 8px; max-height: 150px; }
+
+            .stock-form-box { flex-direction: column; align-items: stretch; padding: 10px; gap: 8px; }
+            .stock-form-box input, .stock-form-box select, .stock-form-box button { width: 100%; min-width: 0; }
+            .cat-add-row { width: 100%; min-width: 0; }
+
+            .upgrade-grid, .profile-info-grid { grid-template-columns: 1fr; }
+            .profile-cell.span-2 { grid-column: auto; }
+            .form-group input, .form-group select, .stock-form-box input, .stock-form-box select, .order-note-input, .customer-feedback-box textarea, .cat-add-row input { font-size: 16px; }
+        }
+
+        @media (max-width: 400px) {
+            .cloud-pill { display: none; }
+            .role-pill { max-width: 115px; }
+        }
+
+        /* IN BILL & PHIẾU NHẬP */
+        #printBillArea, #printStockArea { display: none; }
+        @media print {
+            body * { visibility: hidden !important; }
+            #printBillArea.printing, #printBillArea.printing * { visibility: visible !important; }
+            #printStockArea.printing, #printStockArea.printing * { visibility: visible !important; }
+            
+            #printBillArea.printing { display: block !important; position: absolute; left: 0; top: 0; width: 80mm; padding: 10px; color: #000000; font-family: 'Courier New', monospace; }
+            #printStockArea.printing { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 20px; color: #000000; font-family: Arial, sans-serif; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <button class="btn-toggle-sidebar" onclick="toggleLeftSidebar()" title="Mở danh mục chức năng">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="brand">
+                <i class="fa-solid fa-mug-saucer"></i> <span>CAFE POS</span>
+                <span class="cloud-pill" id="cloudSyncBadge"><i class="fa-solid fa-cloud-check"></i> Cloud Sync</span>
+            </div>
+        </div>
+        <div class="user-nav">
+            <span id="roleBadge" class="role-pill" onclick="openAccountProfileModal()" title="Xem thông tin tài khoản & gói dịch vụ">
+                <i class="fa-solid fa-circle-user"></i> <span id="roleBadgeText">Chức vụ: ---</span>
+            </span>
+            <button class="btn-top" onclick="logout()" title="Đăng xuất">
+                <i class="fa-solid fa-right-from-bracket"></i> <span class="btn-logout-label">Thoát</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="app-shell">
+        <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeLeftSidebar()"></div>
+
+        <!-- CỘT MENU ĐIỀU HƯỚNG BÊN TRÁI -->
+        <aside class="left-sidebar" id="leftSidebar">
+            <div class="sidebar-section-title">Phân Hệ Điều Hành</div>
+
+            <button class="sidebar-item" data-role="Thu ngân" onclick="selectSidebarRole('Thu ngân')">
+                <div class="icon-box"><i class="fa-solid fa-cash-register"></i></div>
+                <div class="item-texts">
+                    <span class="item-title">Thu Ngân</span>
+                    <span class="item-sub">Tính tiền & Tiền đổi ca</span>
+                </div>
+            </button>
+
+            <button class="sidebar-item" data-role="Kế toán" onclick="selectSidebarRole('Kế toán')">
+                <div class="icon-box"><i class="fa-solid fa-calculator"></i></div>
+                <div class="item-texts">
+                    <span class="item-title">Kế Toán</span>
+                    <span class="item-sub">Thực đơn, phân loại & giá</span>
+                </div>
+            </button>
+
+            <button class="sidebar-item" data-role="Phục vụ" onclick="selectSidebarRole('Phục vụ')">
+                <div class="icon-box"><i class="fa-solid fa-user-nurse"></i></div>
+                <div class="item-texts">
+                    <span class="item-title">Nhân Viên</span>
+                    <span class="item-sub">Gọi món & Báo pha chế</span>
+                </div>
+            </button>
+
+            <button class="sidebar-item" data-role="Pha chế" onclick="selectSidebarRole('Pha chế')">
+                <div class="icon-box"><i class="fa-solid fa-blender"></i></div>
+                <div class="item-texts">
+                    <span class="item-title">Pha Chế</span>
+                    <span class="item-sub">Danh sách món cần làm</span>
+                </div>
+            </button>
+
+            <button class="sidebar-item" data-role="Quản lý" onclick="selectSidebarRole('Quản lý')">
+                <div class="icon-box"><i class="fa-solid fa-user-tie"></i></div>
+                <div class="item-texts">
+                    <span class="item-title">Quản Lý</span>
+                    <span class="item-sub">Nhân sự & CSKH khiếu nại</span>
+                </div>
+            </button>
+
+            <button class="sidebar-item" data-role="Khách hàng" onclick="selectSidebarRole('Khách hàng')">
+                <div class="icon-box"><i class="fa-solid fa-utensils"></i></div>
+                <div class="item-texts">
+                    <span class="item-title">Khách Hàng</span>
+                    <span class="item-sub">Gọi món & Feedback</span>
+                </div>
+            </button>
+
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-section-title">Cài Đặt & Tiện Ích</div>
+
+            <button class="sidebar-tool-btn" id="btnOwnerCreateAcc" style="display:none;" onclick="openCreateAccountModal(); closeLeftSidebar();">
+                <i class="fa-solid fa-user-plus" style="color:#38bdf8;"></i> Cấp Tài Khoản Mới
+            </button>
+
+            <button class="sidebar-tool-btn" id="btnShopInfo" style="display:none;" onclick="openShopInfoModal(); closeLeftSidebar();">
+                <i class="fa-solid fa-gear" style="color:#34d399;"></i> Đổi Thông Tin Quán
+            </button>
+
+            <button class="sidebar-tool-btn" id="btnConfigQr" style="display:none;" onclick="openQrConfigModal(); closeLeftSidebar();">
+                <i class="fa-solid fa-qrcode" style="color:#fbbf24;"></i> Cài Đặt Mã QR
+            </button>
+        </aside>
+
+        <!-- KHU VỰC LÀM VIỆC BÊN PHẢI -->
+        <main id="mainLayout">
+            <!-- CỘT 1: SƠ ĐỒ BÀN -->
+            <section class="panel mobile-tab-panel mobile-active" id="colTables">
+                <div class="panel-header">
+                    <span><i class="fa-solid fa-table-cells"></i> Sơ Đồ Bàn (<span id="totalTablesLabel">6</span>)</span>
+                    <div class="table-manage-actions" id="tableManageControls">
+                        <button class="btn-table-ctrl btn-table-rem" onclick="removeLastTable()" title="Bớt 1 bàn cuối">
+                            <i class="fa-solid fa-minus"></i> Bớt
+                        </button>
+                        <button class="btn-table-ctrl btn-table-add" onclick="addNewTable()" title="Thêm 1 bàn mới">
+                            <i class="fa-solid fa-plus"></i> Thêm
+                        </button>
+                    </div>
+                </div>
+                <div style="font-size:12px; color:#34d399; margin-bottom:10px; display:flex; justify-content:space-between; flex-shrink:0;">
+                    <span>Bàn đang chọn:</span>
+                    <strong id="mobileCurrentTableLabel">Bàn 01</strong>
+                </div>
+                <div class="table-grid" id="tableGridDisplay"></div>
+
+                <!-- CHỈ HIỆN DUY NHẤT Ở CHỨC VỤ THU NGÂN -->
+                <div id="cashierShiftBox" style="margin-top: auto; border-top: 1px solid var(--border-subtle); padding-top: 10px; display:none; flex-shrink:0;">
+                    <div class="panel-header" style="font-size: 13px; color:#34d399; margin-bottom:6px; padding-bottom:6px;">
+                        <span><i class="fa-solid fa-vault"></i> Quản Lý Tiền Đổi Ca</span>
+                        <button class="btn-edit-mini" onclick="openEditShiftModal()">
+                            <i class="fa-solid fa-pen"></i> Sửa
+                        </button>
+                    </div>
+                    <div class="shift-stat-row">
+                        <span style="color:var(--text-muted);">Tiền mặt đầu ca:</span>
+                        <span id="shiftInitialCashDisplay" style="color:#ffffff;">1.000.000 đ</span>
+                    </div>
+                    <div class="shift-stat-row">
+                        <span style="color:var(--text-muted);">Tiền mặt hiện có:</span>
+                        <strong id="shiftCashDisplay" style="color:#34d399;">1.000.000 đ</strong>
+                    </div>
+                    <div class="shift-stat-row">
+                        <span style="color:var(--text-muted);">Tiền QR / CK trong ca:</span>
+                        <strong id="shiftQrDisplay" style="color:#38bdf8;">0 đ</strong>
+                    </div>
+                    <div class="shift-stat-row" style="border-bottom:none; padding-top:6px;">
+                        <span style="color:#fbbf24; font-weight:700;">Tổng doanh thu ca:</span>
+                        <strong id="shiftTotalDisplay" style="color:#fbbf24;">0 đ</strong>
+                    </div>
+                    <div style="display:flex; gap:6px; margin-top:6px;">
+                        <button class="btn-action" style="background:#0284c7; color:white; font-size:12px; padding:9px; margin-top:0; flex:1;" onclick="handoverShift()">
+                            <i class="fa-solid fa-handshake"></i> Bàn Giao Ca
+                        </button>
+                        <button class="btn-action" style="background:var(--bg-elevated); border:1px solid var(--border-strong); color:#fbbf24; font-size:12px; padding:9px 12px; margin-top:0; width:auto;" onclick="openEditShiftModal()">
+                            <i class="fa-solid fa-pen"></i> Sửa
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CỘT 2: TRANG CHÍNH TRUNG TÂM -->
+            <section class="panel menu-panel-bg mobile-tab-panel" id="colCenter">
+                <div class="panel-header" id="panelHeaderTitle">
+                    <span id="centerTitle"><i class="fa-solid fa-utensils"></i> Thực Đơn</span>
+                    <span id="menuTableBadge" style="font-size:12px; color:#34d399; background:rgba(16,185,129,0.12); padding:3px 10px; border-radius:12px;">Bàn 01</span>
+                </div>
+
+                <!-- THANH PHÂN LOẠI MÓN TRÊN MENU -->
+                <div class="category-tabs" id="menuCategoryTabs" style="display:none;"></div>
+                
+                <div class="menu-scroll-container" id="productGridDisplay"></div>
+                
+                <!-- MÀN HÌNH PHA CHẾ -->
+                <div id="kitchenView" style="display:none; flex:1; overflow:hidden; min-height:0;">
+                    <div class="kitchen-layout">
+                        <div class="kitchen-sidebar">
+                            <h4 style="color:#f59e0b; margin-bottom:10px; font-size:13px;"><i class="fa-solid fa-bell-concierge"></i> DANH SÁCH BÀN CÓ MÓN</h4>
+                            <div id="kitchenTableList"></div>
+                        </div>
+                        <div class="kitchen-main">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+                                <h4 style="color:#34d399; font-size:14px;">CHI TIẾT MÓN CẦN PHA CHẾ: <span id="kitchenSelectedTable" style="color:#fbbf24;">---</span></h4>
+                                <button id="btnCompleteAllTable" onclick="completeAllKitchenTable()" style="display:none; padding:8px 14px; background:#10b981; color:#06140e; border:none; border-radius:8px; cursor:pointer; font-weight:800; font-size:12px;">
+                                    <i class="fa-solid fa-check-double"></i> Thông Báo Đã Xong Cả Bàn
+                                </button>
+                            </div>
+                            <div id="kitchenItemDetails"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MÀN HÌNH KẾ TOÁN -->
+                <div id="accountantView" style="display:none;" class="full-view-panel">
+                    <div class="cat-manager-box">
+                        <div class="cat-manager-head">
+                            <h3 style="color:#fbbf24; font-size:14px;"><i class="fa-solid fa-tags"></i> QUẢN LÝ PHÂN LOẠI MÓN (THÊM / SỬA / XÓA)</h3>
+                            <div class="cat-add-row">
+                                <input type="text" id="newCategoryNameInput" placeholder="Tên phân loại mới...">
+                                <button type="button" onclick="addNewCategoryItem()">
+                                    <i class="fa-solid fa-plus"></i> Thêm Loại
+                                </button>
+                            </div>
+                        </div>
+                        <div class="cat-chip-list" id="accountantCategoryChipList"></div>
+                    </div>
+
+                    <h3 style="color:#34d399; font-size:14px; margin-bottom:10px;"><i class="fa-solid fa-plus-circle"></i> TẠO MÓN MỚI VÀO THỰC ĐƠN</h3>
+                    <form class="stock-form-box" style="margin-bottom:18px;" onsubmit="addNewProduct(event)">
+                        <input type="text" id="newProdName" placeholder="Tên món mới..." required>
+                        <select id="newProdCategorySelect" onchange="syncCategoryInput('newProdCategorySelect', 'newProdCategoryInput')"></select>
+                        <input type="text" id="newProdCategoryInput" placeholder="Tên phân loại (có thể sửa tự do)..." required>
+                        <input type="number" id="newProdCost" placeholder="Giá vốn (VNĐ)" min="0" required>
+                        <input type="number" id="newProdPrice" placeholder="Giá bán (VNĐ)" min="0" required>
+                        <input type="text" id="newProdImg" placeholder="Link ảnh (tuỳ chọn)">
+                        <button type="submit" style="padding:10px 18px; background:#10b981; border:none; font-weight:800; cursor:pointer; border-radius:8px; color:#06140e;">
+                            <i class="fa-solid fa-plus"></i> THÊM MÓN
+                        </button>
+                    </form>
+
+                    <h3 style="color:#34d399; font-size:14px; margin-bottom:10px;"><i class="fa-solid fa-boxes-packing"></i> QUẢN LÝ NGUỒN HÀNG, PHÂN LOẠI, ẢNH & ĐƠN GIÁ BÁN</h3>
+                    <div class="table-scroll-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:70px; text-align:center;">Hình Ảnh</th>
+                                    <th>Tên Món</th>
+                                    <th>Phân Loại</th>
+                                    <th>Giá Vốn</th>
+                                    <th>Đơn Giá Bán POS</th>
+                                    <th style="width:155px; text-align:center;">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountantProductTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="color:#fbbf24; margin: 22px 0 10px 0; font-size:14px;"><i class="fa-solid fa-file-invoice-dollar"></i> TẠO PHIẾU NHẬP HÀNG MỚI</h3>
+                    <div class="stock-form-box">
+                        <input type="text" id="supplierName" placeholder="Nhà cung cấp (Nhập từ đâu)">
+                        <input type="text" id="importItem" placeholder="Tên mặt hàng">
+                        <input type="number" id="importQty" placeholder="Số lượng">
+                        <input type="number" id="importPrice" placeholder="Đơn giá nhập">
+                        <button onclick="printStockReceipt()" style="padding:10px 18px; background:#10b981; border:none; font-weight:800; cursor:pointer; border-radius:8px; color:#06140e;"><i class="fa-solid fa-print"></i> IN PHIẾU NHẬP</button>
+                    </div>
+                </div>
+
+                <!-- MÀN HÌNH QUẢN LÝ -->
+                <div id="managerView" style="display:none;" class="full-view-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                        <h3 style="color:#fbbf24; font-size:14px;"><i class="fa-solid fa-users-gear"></i> BẢNG CHẤM CÔNG & TÍNH LƯƠNG NHÂN VIÊN HÔM NAY</h3>
+                        <button id="btnManagerAddUser" onclick="openCreateAccountModal()" style="display:none; padding:8px 14px; background:#10b981; color:#06140e; border:none; border-radius:8px; cursor:pointer; font-weight:800; font-size:12px;">
+                            <i class="fa-solid fa-user-plus"></i> Thêm Nhân Viên Mới
+                        </button>
+                    </div>
+                    <div class="table-scroll-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tên Đăng Nhập</th>
+                                    <th>Họ và Tên</th>
+                                    <th>Chức Vụ</th>
+                                    <th>Ngày Công Tích Lũy</th>
+                                    <th>Lương Ngày</th>
+                                    <th>Tổng Tạm Tính</th>
+                                    <th>Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="managerUserTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- MỤC CHĂM SÓC KHÁCH HÀNG KHIẾU NẠI -->
+                    <div style="margin-top:24px;">
+                        <h3 style="color:#38bdf8; font-size:14px; margin-bottom:10px;">
+                            <i class="fa-solid fa-headset"></i> CHĂM SÓC KHÁCH HÀNG KHIẾU NẠI (<span id="feedbackCountLabel">0</span>)
+                        </h3>
+                        <div id="managerFeedbackList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CỘT 3: BẢNG ĐƠN HÀNG -->
+            <section class="panel mobile-tab-panel" id="colOrder">
+                <div class="panel-header"><span><i class="fa-solid fa-receipt"></i> Đơn Hàng: <strong id="selectedTableName" style="color:#f59e0b;">Bàn 01</strong></span></div>
+                <div id="orderItemsDisplay" style="flex:1; overflow-y:auto; min-height:0;"></div>
+
+                <!-- KHUNG FEEDBACK / KHIẾU NẠI CHỈ HIỆN Ở CHỨC VỤ KHÁCH HÀNG -->
+                <div class="customer-feedback-box" id="customerFeedbackBox" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:12px; font-weight:800; color:#38bdf8;"><i class="fa-solid fa-comment-medical"></i> Góp Ý / Khiếu Nại Với Quán</span>
+                        <select id="feedbackType" style="background:var(--bg-base); color:#fbbf24; border:1px solid var(--border-subtle); border-radius:6px; padding:3px 6px; font-size:11px; font-weight:700;">
+                            <option value="Khiếu nại món">Khiếu nại món</option>
+                            <option value="Phục vụ chậm">Phục vụ chậm</option>
+                            <option value="Không gian / Vệ sinh">Không gian / Vệ sinh</option>
+                            <option value="Góp ý khác">Góp ý khác</option>
+                        </select>
+                    </div>
+                    <textarea id="feedbackContentInput" placeholder="Nhập nội dung khiếu nại hoặc góp ý cho quán..."></textarea>
+                    <button class="btn-action" style="background:#0284c7; color:white; padding:9px; font-size:12px; margin-top:6px;" onclick="submitCustomerFeedback()">
+                        <i class="fa-solid fa-paper-plane"></i> GỬI KHIẾU NẠI / GÓP Ý
+                    </button>
+                    <div id="customerFeedbackStatusList" style="margin-top:8px; max-height:110px; overflow-y:auto;"></div>
+                </div>
+                
+                <div style="border-top:1px solid var(--border-subtle); padding-top:10px; margin-top:8px; flex-shrink:0;">
+                    <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800;">
+                        <span>TỔNG CỘNG:</span><span id="grandTotalText" style="color:#34d399;">0 đ</span>
+                    </div>
+
+                    <button class="btn-action" id="btnSendKitchen" onclick="sendToKitchen()"><i class="fa-solid fa-paper-plane"></i> THÔNG BÁO KHU CHẾ BIẾN</button>
+                    
+                    <div id="cashierPayControls">
+                        <div class="pay-btn-group">
+                            <button class="btn-action" style="background:#10b981; color:#06140e;" onclick="checkoutCash()">
+                                <i class="fa-solid fa-money-bill-wave"></i> THANH TOÁN TIỀN MẶT
+                            </button>
+                            <button class="btn-action" style="background:#0284c7; color:white;" onclick="openQrPaymentModal()">
+                                <i class="fa-solid fa-qrcode"></i> THANH TOÁN QR / CK
+                            </button>
+                        </div>
+                        <button class="btn-action" style="background:var(--bg-elevated); color:var(--text-main); border:1px solid var(--border-subtle);" onclick="printCustomerBill()"><i class="fa-solid fa-print"></i> IN BILL</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- THANH CHUYỂN TAB CHO ĐIỆN THOẠI -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav">
+        <button class="mobile-nav-btn active" data-target="colTables" onclick="switchMobileTab('colTables')">
+            <i class="fa-solid fa-table-cells"></i>
+            <span>Sơ Đồ Bàn</span>
+        </button>
+        <button class="mobile-nav-btn" id="navTabMenu" data-target="colCenter" onclick="switchMobileTab('colCenter')">
+            <i class="fa-solid fa-utensils"></i>
+            <span>Thực Đơn</span>
+        </button>
+        <button class="mobile-nav-btn" data-target="colOrder" onclick="switchMobileTab('colOrder')">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Đơn Hàng</span>
+            <span class="mobile-badge" id="mobileOrderBadge" style="display:none;">0</span>
+        </button>
+    </nav>
+
+    <!-- MODAL THÔNG TIN CÁ NHÂN & NÂNG CẤP GÓI -->
+    <div id="accountProfileModal" class="custom-modal">
+        <div class="custom-modal-content xl-modal">
+            <i class="fa-solid fa-xmark" style="position:absolute; top:18px; right:18px; cursor:pointer; padding:4px; font-size:16px;" onclick="closeAccountProfileModal()"></i>
+            <h3 style="color:#fbbf24; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-id-card"></i> Thông Tin Cá Nhân Tài Khoản
+            </h3>
+
+            <div class="profile-info-grid" id="profileInfoBody"></div>
+
+            <div id="ownerUpgradeSection" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-top:6px; border-top:1px solid var(--border-subtle);">
+                    <h4 style="color:#34d399; font-size:14.5px; display:flex; align-items:center; gap:7px;">
+                        <i class="fa-solid fa-crown" style="color:#fbbf24;"></i> Mục Nâng Cấp Gói (Dành Cho Chủ Quán)
+                    </h4>
+                    <span style="font-size:12px; color:var(--text-muted); background:var(--bg-elevated); padding:4px 11px; border-radius:20px; border:1px solid var(--border-subtle);">
+                        Gói hiện tại: <strong id="currentPlanBadge" style="color:#fbbf24;">Gói Cơ Bản</strong>
+                    </span>
+                </div>
+
+                <div class="upgrade-grid">
+                    <!-- GÓI CƠ BẢN -->
+                    <div class="plan-card" id="planCard_basic">
+                        <div>
+                            <div class="plan-top">
+                                <span class="plan-title">Gói Cơ Bản</span>
+                                <span class="plan-badge" id="badge_basic">Tiêu chuẩn</span>
+                            </div>
+                            <div class="plan-price-box">
+                                <span class="plan-price">299.000 VNĐ</span>
+                                <span class="plan-cycle">/ tháng</span>
+                            </div>
+                            <ul class="plan-list">
+                                <li><i class="fa-solid fa-circle-check"></i> <span>Cấp 1 TK chủ và 10 NV các chức vụ</span></li>
+                                <li><i class="fa-solid fa-circle-check"></i> <span>7 bàn giới hạn</span></li>
+                            </ul>
+                        </div>
+                        <button type="button" class="btn-action" style="background:var(--bg-base); color:#fbbf24; border:1px solid var(--border-strong); margin-top:0;" onclick="selectUpgradePlan('Gói Cơ Bản')">
+                            Chọn Gói Cơ Bản
+                        </button>
+                    </div>
+
+                    <!-- GÓI PREMIUM -->
+                    <div class="plan-card popular" id="planCard_premium">
+                        <div>
+                            <div class="plan-top">
+                                <span class="plan-title">Gói Premium</span>
+                                <span class="plan-badge" id="badge_premium">Khuyên dùng</span>
+                            </div>
+                            <div class="plan-price-box">
+                                <span class="plan-price">500.000 VNĐ</span>
+                                <span class="plan-cycle">/ tháng</span>
+                            </div>
+                            <ul class="plan-list">
+                                <li><i class="fa-solid fa-circle-check"></i> <span>1 TK chủ và cấp TK không giới hạn</span></li>
+                                <li><i class="fa-solid fa-circle-check"></i> <span>Điều chỉnh số lượng bàn không giới hạn</span></li>
+                            </ul>
+                        </div>
+                        <button type="button" class="btn-action" style="margin-top:0;" onclick="selectUpgradePlan('Gói Premium')">
+                            Nâng Cấp Gói Premium
+                        </button>
+                    </div>
+
+                    <!-- GÓI VIP PREMIUM -->
+                    <div class="plan-card" id="planCard_vip">
+                        <div>
+                            <div class="plan-top">
+                                <span class="plan-title">Gói VIP Premium</span>
+                                <span class="plan-badge" id="badge_vip">Đa chi nhánh</span>
+                            </div>
+                            <div class="plan-price-box">
+                                <span class="plan-price">1.000.000 VNĐ</span>
+                                <span class="plan-cycle">/ tháng</span>
+                            </div>
+                            <ul class="plan-list">
+                                <li><i class="fa-solid fa-circle-check"></i> <span>Các chức năng của gói Premium</span></li>
+                                <li><i class="fa-solid fa-circle-check"></i> <span>Hệ thống quản lý nhiều chi nhánh</span></li>
+                            </ul>
+                        </div>
+                        <button type="button" class="btn-action" style="background:#0284c7; color:white; margin-top:0;" onclick="selectUpgradePlan('Gói VIP Premium')">
+                            Nâng Cấp Gói VIP Premium
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHỈNH SỬA NHÂN VIÊN & LƯƠNG -->
+    <div id="editUserModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <i class="fa-solid fa-xmark" style="position:absolute; top:16px; right:16px; cursor:pointer; padding:4px;" onclick="closeEditUserModal()"></i>
+            <h3 style="color:#fbbf24; margin-bottom:14px; text-align:center;"><i class="fa-solid fa-user-pen"></i> Chỉnh Sửa Nhân Viên & Lương</h3>
+            <form onsubmit="saveEditUser(event)">
+                <input type="hidden" id="editUserIndex">
+                <div class="form-group">
+                    <label>Tên Đăng Nhập</label>
+                    <input type="text" id="editUserUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Mật Khẩu Đăng Nhập</label>
+                    <div class="password-field-wrap">
+                        <input type="password" id="editUserPassword" required>
+                        <button type="button" class="btn-toggle-pass" onclick="togglePasswordVisibility('editUserPassword', this)" title="Hiện / ẩn mật khẩu">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Họ và Tên</label>
+                    <input type="text" id="editUserFullname" required>
+                </div>
+                <div class="form-group">
+                    <label>Chức Vụ</label>
+                    <select id="editUserRole" required>
+                        <option value="Thu ngân">Thu ngân</option>
+                        <option value="Kế toán">Kế toán</option>
+                        <option value="Phục vụ">Phục vụ</option>
+                        <option value="Pha chế">Pha chế</option>
+                        <option value="Quản lý">Quản lý</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ngày Công Tích Lũy (Ngày)</label>
+                    <input type="number" id="editUserWorkDays" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Lương Ngày (VNĐ / Ngày)</label>
+                    <input type="number" id="editUserDailyRate" min="0" step="1000" required>
+                </div>
+                <button type="submit" class="btn-action" style="background:#10b981; color:#06140e;">LƯU THÔNG TIN NHÂN VIÊN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CHỈNH SỬA CHỈ SỐ TIỀN ĐỔI CA -->
+    <div id="editShiftModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <i class="fa-solid fa-xmark" style="position:absolute; top:16px; right:16px; cursor:pointer; padding:4px;" onclick="closeEditShiftModal()"></i>
+            <h3 style="color:#34d399; margin-bottom:14px; text-align:center;"><i class="fa-solid fa-pen-to-square"></i> Chỉnh Sửa Chỉ Số Tiền Ca</h3>
+            <form onsubmit="saveEditShift(event)">
+                <div class="form-group">
+                    <label>Tiền mặt đầu ca (VNĐ)</label>
+                    <input type="number" id="inpInitialCash" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Tiền mặt hiện có trong két (VNĐ)</label>
+                    <input type="number" id="inpCurrentCash" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Tiền QR / Chuyển khoản trong ca (VNĐ)</label>
+                    <input type="number" id="inpQrRevenue" min="0" required>
+                </div>
+                <button type="submit" class="btn-action" style="background:#10b981; color:#06140e;">LƯU CHỈ SỐ TIỀN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL HIỂN THỊ MÃ QR KHI KHÁCH CHUYỂN KHOẢN -->
+    <div id="qrPaymentModal" class="custom-modal">
+        <div class="custom-modal-content" style="text-align:center;">
+            <i class="fa-solid fa-xmark" style="position:absolute; top:16px; right:16px; cursor:pointer; padding:4px;" onclick="closeQrPaymentModal()"></i>
+            <h3 style="color:#38bdf8; margin-bottom:8px;"><i class="fa-solid fa-qrcode"></i> Quét Mã QR Chuyển Khoản</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Bàn thanh toán: <strong id="qrModalTable" style="color:#fbbf24;">Bàn 01</strong></p>
+            
+            <div style="background:#ffffff; padding:12px; border-radius:12px; display:inline-block; margin-bottom:10px;">
+                <img id="qrPaymentImg" src="" alt="Mã QR Chuyển Khoản" style="width:220px; height:220px; object-fit:contain; display:block;">
+            </div>
+            
+            <p id="qrBankText" style="font-size:13px; color:#e5e7eb; margin-bottom:4px; font-weight:700;"></p>
+            <p style="font-size:12px; color:#fbbf24; margin-bottom:6px;">Nội dung CK: <strong id="qrModalNote">Thanh toan Ban 01</strong></p>
+            <p style="font-size:18px; color:#34d399; font-weight:800; margin-bottom:14px;">Số tiền tự động: <span id="qrModalAmount">0 đ</span></p>
+            
+            <div style="display:flex; gap:8px;">
+                <button id="btnChangeQrInModal" class="btn-action" style="background:#3f3834; color:white; margin-top:0; display:none;" onclick="openQrConfigModal()">Đổi Mã QR</button>
+                <button class="btn-action" style="background:#10b981; color:#06140e; margin-top:0;" onclick="confirmQrCheckout()">
+                    <i class="fa-solid fa-check"></i> Xác Nhận Đã Nhận CK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CÀI ĐẶT / THÊM MÃ QR (CHỈ DÀNH CHO CHỦ QUÁN) -->
+    <div id="qrConfigModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <i class="fa-solid fa-xmark" style="position:absolute; top:16px; right:16px; cursor:pointer; padding:4px;" onclick="closeQrConfigModal()"></i>
+            <h3 style="color:#38bdf8; margin-bottom:14px; text-align:center;"><i class="fa-solid fa-qrcode"></i> Cài Đặt Mã QR Chuyển Khoản</h3>
+            <form onsubmit="saveQrConfig(event)">
+                <div class="form-group">
+                    <label>Tải Ảnh Mã QR Ngân Hàng Của Bạn (Hệ thống tự bóc tách STK)</label>
+                    <input type="file" id="cfgQrFile" accept="image/*" onchange="handleQrFileUpload(event)" style="padding:6px;">
+                    <small id="qrScanStatus" style="display:block; margin-top:5px; font-size:11px; color:#34d399;"></small>
+                </div>
+                <div class="form-group">
+                    <label>Ngân Hàng (Tự nhận diện từ ảnh QR hoặc chọn thủ công)</label>
+                    <select id="cfgBankBin">
+                        <option value="">-- Giữ theo ảnh QR đã tải lên --</option>
+                        <option value="970422">MB Bank (Quân Đội)</option>
+                        <option value="970436">Vietcombank (VCB)</option>
+                        <option value="970415">VietinBank</option>
+                        <option value="970418">BIDV</option>
+                        <option value="970407">Techcombank</option>
+                        <option value="970416">ACB (Á Châu)</option>
+                        <option value="970432">VPBank</option>
+                        <option value="970423">TPBank</option>
+                        <option value="970405">Agribank</option>
+                        <option value="970403">Sacombank</option>
+                        <option value="970441">VIB</option>
+                        <option value="970437">HDBank</option>
+                        <option value="970448">OCB</option>
+                        <option value="970454">BVBank (Bản Việt)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Số Tài Khoản Ngân Hàng</label>
+                    <input type="text" id="cfgAccountNo" placeholder="Tự động điền khi tải ảnh QR hợp lệ...">
+                </div>
+                <div class="form-group">
+                    <label>Tên Ngân Hàng & Chủ Tài Khoản Hiển Thị</label>
+                    <input type="text" id="cfgQrNote" placeholder="VD: MB Bank - 0909123456 - NGUYEN QUANG HUY">
+                </div>
+                <div class="form-group">
+                    <label>Tiền Tố Nội Dung Chuyển Khoản</label>
+                    <input type="text" id="cfgTransferPrefix" placeholder="VD: Thanh toan" value="Thanh toan">
+                </div>
+                <div style="text-align:center; margin:10px 0;">
+                    <img id="cfgQrPreview" src="" style="width:140px; height:140px; object-fit:contain; background:white; padding:6px; border-radius:10px;">
+                </div>
+                <button type="submit" class="btn-action" style="background:#0284c7; color:white;">LƯU CẤU HÌNH MÃ QR</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ĐỔI THÔNG TIN QUÁN -->
+    <div id="shopInfoModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <i class="fa-solid fa-xmark" style="position:absolute; top:16px; right:16px; cursor:pointer; padding:4px;" onclick="closeShopInfoModal()"></i>
+            <h3 style="color:#34d399; margin-bottom:14px; text-align:center;"><i class="fa-solid fa-store"></i> Tùy Chỉnh Thông Tin Quán</h3>
+            <form onsubmit="saveShopInfo(event)">
+                <div class="form-group"><label>Tên Quán Cafe</label><input type="text" id="cfgShopName" required></div>
+                <div class="form-group"><label>Địa Chỉ Quán</label><input type="text" id="cfgShopAddress" required></div>
+                <div class="form-group"><label>Số Điện Thoại Quán</label><input type="text" id="cfgShopPhone" required></div>
+                <button type="submit" class="btn-action" style="background:#10b981; color:#06140e;">LƯU THÔNG TIN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ĐIỀU CHỈNH MÓN & PHÂN LOẠI -->
+    <div id="editProductModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <i class="fa-solid fa-xmark" style="position:absolute; top:16px; right:16px; cursor:pointer; padding:4px;" onclick="closeEditProductModal()"></i>
+            <h3 style="color:#34d399; margin-bottom:14px; text-align:center;"><i class="fa-solid fa-pen-to-square"></i> Điều Chỉnh Thông Tin & Phân Loại Món</h3>
+            <form onsubmit="saveEditProduct(event)">
+                <input type="hidden" id="editProdIndex">
+                <div class="form-group"><label>Tên món</label><input type="text" id="editProdName" required></div>
+                <div class="form-group">
+                    <label>Chọn nhanh phân loại</label>
+                    <select id="editProdCategorySelect" onchange="syncCategoryInput('editProdCategorySelect', 'editProdCategoryInput')"></select>
+                </div>
+                <div class="form-group">
+                    <label>Tên phân loại (nhập hoặc sửa trực tiếp)</label>
+                    <input type="text" id="editProdCategoryInput" required>
+                </div>
+                <div class="form-group"><label>Link Ảnh (URL)</label><input type="text" id="editProdImg" required></div>
+                <div class="form-group"><label>Giá vốn nhập kho (VNĐ)</label><input type="number" id="editProdCost" required></div>
+                <div class="form-group"><label>Đơn giá bán POS (VNĐ)</label><input type="number" id="editProdPrice" required></div>
+                <button type="submit" class="btn-action" style="background:#10b981; color:#06140e;">LƯU THAY ĐỔI</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- KHUNG IN BILL BÁN HÀNG -->
+    <div id="printBillArea">
+        <h2 style="text-align:center;" class="lblShopName">CAFE POS SYSTEM</h2>
+        <p style="text-align:center;" class="lblShopAddress">ĐC: 123 Đường Cà Phê, TP.HCM</p>
+        <p style="text-align:center;" class="lblShopPhone">SĐT: 0909 123 456</p>
+        <hr style="border-top: 1px dashed black; margin:8px 0;">
+        <p><strong>Bàn:</strong> <span id="billTableName">Bàn 01</span></p>
+        <p><strong>Thời gian:</strong> <span id="billDate"></span></p>
+        <hr style="border-top: 1px dashed black; margin:8px 0;">
+        <div id="billItems"></div>
+        <hr style="border-top: 1px dashed black; margin:8px 0;">
+        <p style="font-size:16px; font-weight:bold; text-align:right;">TỔNG TIỀN: <span id="billTotal">0 đ</span></p>
+        <p style="text-align:center; margin-top:15px;">Cảm ơn quý khách & Hẹn gặp lại!</p>
+    </div>
+
+    <!-- KHUNG IN PHIẾU NHẬP HÀNG -->
+    <div id="printStockArea">
+        <h2 style="text-align:center;">PHIẾU NHẬP KHO NGUYÊN LIỆU</h2>
+        <h4 style="text-align:center;" class="lblShopName">CAFE POS SYSTEM</h4>
+        <p style="text-align:center;" class="lblShopAddress">ĐC: 123 Đường Cà Phê</p>
+        <hr style="margin:10px 0;">
+        <p><strong>Nhà cung cấp:</strong> <span id="stSupplier">---</span></p>
+        <p><strong>Thời gian nhập:</strong> <span id="stDate"></span></p>
+        <table style="width:100%; border-collapse:collapse; margin-top:15px;" border="1">
+            <thead><tr><th>Tên mặt hàng</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+            <tbody id="stBody"></tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; margin-top:40px; text-align:center;">
+            <div><strong>Người Giao Hàng</strong><br><br><br>(Ký tên)</div>
+            <div><strong>Kế Toán Nhập Kho</strong><br><br><br>(Ký tên)</div>
+        </div>
+    </div>
+
+    <!-- MODAL CẤP TÀI KHOẢN -->
+    <div id="createAccountModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <i class="fa-solid fa-xmark" style="position:absolute; top:16px; right:16px; cursor:pointer; padding:4px;" onclick="closeCreateAccountModal()"></i>
+            <h3 style="color:#fbbf24; margin-bottom:14px; text-align:center;">Cấp Tài Khoản Nhân Viên Mới</h3>
+            <form onsubmit="handleOwnerCreateAccount(event)">
+                <div class="form-group">
+                    <label>Lựa chọn chức vụ</label>
+                    <select id="newAccRole" required>
+                        <option value="Thu ngân">Thu ngân</option>
+                        <option value="Kế toán">Kế toán</option>
+                        <option value="Phục vụ">Phục vụ</option>
+                        <option value="Pha chế">Pha chế</option>
+                        <option value="Quản lý">Quản lý</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Họ và Tên</label><input type="text" id="newAccFullname" required></div>
+                <div class="form-group"><label>Tên Đăng Nhập</label><input type="text" id="newAccUsername" required></div>
+                <div class="form-group">
+                    <label>Mật Khẩu</label>
+                    <div class="password-field-wrap">
+                        <input type="password" id="newAccPassword" required>
+                        <button type="button" class="btn-toggle-pass" onclick="togglePasswordVisibility('newAccPassword', this)" title="Hiện / ẩn mật khẩu">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group"><label>Lương Ngày (VNĐ / Ngày)</label><input type="number" id="newAccDailyRate" value="200000" min="0" step="1000" required></div>
+                <button type="submit" class="btn-action" style="background:#10b981; color:#06140e;">XÁC NHẬN CẤP TÀI KHOẢN</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const DB_URL = "https://pos-cafe-4405e-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+        const defaultCategories = ['Cà phê', 'Trà sữa', 'Trái cây', 'Bánh ngọt', 'Sữa chua', 'Khác'];
+        const defaultProducts = [
+            { name: 'Cà Phê Đen', category: 'Cà phê', cost: 8000, price: 25000, img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300' },
+            { name: 'Cà Phê Sữa', category: 'Cà phê', cost: 10000, price: 29000, img: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=300' },
+            { name: 'Trà Đào Cam Sả', category: 'Trà sữa', cost: 12000, price: 39000, img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300' },
+            { name: 'Nước Ép Dứa Tươi', category: 'Trái cây', cost: 11000, price: 35000, img: 'https://images.unsplash.com/photo-1546173159-315724a31696?w=300' },
+            { name: 'Bánh Tiramisu', category: 'Bánh ngọt', cost: 15000, price: 42000, img: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=300' },
+            { name: 'Sữa Chua Nếp Cẩm', category: 'Sữa chua', cost: 10000, price: 30000, img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=300' }
+        ];
+
+        let shopInfo = { name: 'CAFE POS SYSTEM', address: '123 Đường Cà Phê, TP.HCM', phone: '0909 123 456', plan: 'Gói Cơ Bản' };
+        let qrConfig = {
+            img: 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=CAFE-POS-CHUYEN-KHOAN',
+            note: 'Chuyển khoản ngân hàng - CAFE POS',
+            bankBin: '',
+            accountNo: '',
+            prefix: 'Thanh toan'
+        };
+        let initialCash = 1000000;
+        let currentCash = 1000000;
+        let shiftQrRevenue = 0;
+        let tableCount = 6;
+        let categoriesList = [...defaultCategories];
+        let productsList = [...defaultProducts];
+        let usersList = [];
+        let orders = {};
+        let orderedItemsByTable = {};
+        let kitchenOrders = {};
+        let notifiedTables = {};
+        let feedbacksList = [];
+
+        let loggedInUser = localStorage.getItem('currentUser') || 'Quang Huy';
+        let loggedInRole = localStorage.getItem('currentRole') || 'Chủ quán';
+        let currentTable = 'Bàn 01';
+        let activeKitchenTable = '';
+        let activeRoleView = loggedInRole === 'Chủ quán' ? 'Thu ngân' : loggedInRole;
+        let activeMenuCategory = 'Tất cả';
+        let isWritingCloud = false;
+        let isEditingNote = false;
+        let noteSaveTimer = null;
+
+        function isOwnerUser() {
+            return loggedInRole === 'Chủ quán';
+        }
+
+        function canManageStaffAccounts() {
+            return loggedInRole === 'Chủ quán' || loggedInRole === 'Quản lý';
+        }
+
+        function getTableAllItems(tableName) {
+            const pending = Array.isArray(orders[tableName]) ? orders[tableName] : [];
+            const placed = Array.isArray(orderedItemsByTable[tableName]) ? orderedItemsByTable[tableName] : [];
+            return [...pending, ...placed];
+        }
+
+        function updateKitchenNotifyButtonState(tableName = currentTable) {
+            const btn = document.getElementById('btnSendKitchen');
+            if (!btn) return;
+            const pendingItems = Array.isArray(orders[tableName]) ? orders[tableName] : [];
+            const hasPending = pendingItems.length > 0;
+            const isNotified = Boolean(notifiedTables[tableName]) && !hasPending;
+
+            btn.disabled = !hasPending || isNotified;
+            btn.classList.toggle('kitchen-notified', !hasPending || isNotified);
+            if (isNotified) {
+                btn.innerHTML = '<i class="fa-solid fa-check-double"></i> ĐÃ THÔNG BÁO KHU CHẾ BIẾN';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> THÔNG BÁO KHU CHẾ BIẾN';
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const icon = btnEl ? btnEl.querySelector('i') : null;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            if (icon) {
+                icon.classList.toggle('fa-eye', !isHidden);
+                icon.classList.toggle('fa-eye-slash', isHidden);
+            }
+        }
+
+        function formatTableName(num) {
+            return num < 10 ? `Bàn 0${num}` : `Bàn ${num}`;
+        }
+
+        function syncCategoryInput(selectId, inputId) {
+            const sel = document.getElementById(selectId);
+            const inp = document.getElementById(inputId);
+            if (sel && inp) inp.value = sel.value;
+        }
+
+        function getAllCategories() {
+            const fromProducts = productsList
+                .map(p => (p.category || 'Khác').trim())
+                .filter(Boolean);
+            return [...new Set([...categoriesList, ...fromProducts])];
+        }
+
+        function refreshCategorySelectors() {
+            const cats = getAllCategories();
+            ['newProdCategorySelect', 'editProdCategorySelect'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                const prev = sel.value;
+                sel.innerHTML = cats.map(c => `<option value="${c.replace(/"/g, '"')}">${c}</option>`).join('');
+                if (cats.includes(prev)) sel.value = prev;
+            });
+            const newInp = document.getElementById('newProdCategoryInput');
+            const newSel = document.getElementById('newProdCategorySelect');
+            if (newInp && newSel && !newInp.value.trim()) {
+                newInp.value = newSel.value || cats[0] || 'Cà phê';
+            }
+        }
+
+        function renderAccountantCategoryChips() {
+            const listEl = document.getElementById('accountantCategoryChipList');
+            if (!listEl) return;
+            const cats = getAllCategories();
+            listEl.innerHTML = cats.map(cat => {
+                const safeCat = cat.replace(/'/g, "\\'");
+                return `
+                    <div class="cat-chip-item">
+                        <span>${cat}</span>
+                        <button type="button" class="cat-chip-btn edit" onclick="renameCategoryItem('${safeCat}')" title="Sửa tên phân loại">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        ${cat !== 'Khác' ? `
+                            <button type="button" class="cat-chip-btn del" onclick="deleteCategoryItem('${safeCat}')" title="Xóa phân loại">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </div>`;
+            }).join('');
+        }
+
+        async function addNewCategoryItem() {
+            const inp = document.getElementById('newCategoryNameInput');
+            const name = inp ? inp.value.trim() : '';
+            if (!name) return alert('Vui lòng nhập tên phân loại mới!');
+            const cats = getAllCategories();
+            if (cats.some(c => c.toLowerCase() === name.toLowerCase())) {
+                return alert(`Phân loại [${name}] đã tồn tại!`);
+            }
+            categoriesList.push(name);
+            if (inp) inp.value = '';
+            refreshCategorySelectors();
+            renderAccountantCategoryChips();
+            renderCategoryTabs();
+            await pushCloud('pos_categories', categoriesList);
+            alert(`Đã thêm phân loại [${name}]!`);
+        }
+
+        async function renameCategoryItem(oldName) {
+            const nextName = prompt(`Nhập tên mới cho phân loại "${oldName}":`, oldName);
+            if (nextName === null) return;
+            const trimmed = nextName.trim();
+            if (!trimmed || trimmed === oldName) return;
+
+            categoriesList = getAllCategories().map(c => c === oldName ? trimmed : c);
+            categoriesList = [...new Set(categoriesList)];
+            productsList.forEach(p => {
+                if ((p.category || 'Khác').trim() === oldName) p.category = trimmed;
+            });
+            if (activeMenuCategory === oldName) activeMenuCategory = trimmed;
+
+            refreshCategorySelectors();
+            renderAccountantCategoryChips();
+            renderCategoryTabs();
+            renderAccountantTable();
+            renderProducts();
+            await pushCloud('pos_categories', categoriesList);
+            await pushCloud('pos_products', productsList);
+            alert(`Đã đổi tên phân loại [${oldName}] thành [${trimmed}]!`);
+        }
+
+        async function deleteCategoryItem(catName) {
+            if (catName === 'Khác') return alert('Không thể xóa phân loại mặc định "Khác"!');
+            const ok = confirm(`Xóa phân loại [${catName}]? Các món thuộc mục này sẽ tự động chuyển về "Khác".`);
+            if (!ok) return;
+
+            categoriesList = getAllCategories().filter(c => c !== catName);
+            if (!categoriesList.includes('Khác')) categoriesList.push('Khác');
+            productsList.forEach(p => {
+                if ((p.category || '').trim() === catName) p.category = 'Khác';
+            });
+            if (activeMenuCategory === catName) activeMenuCategory = 'Tất cả';
+
+            refreshCategorySelectors();
+            renderAccountantCategoryChips();
+            renderCategoryTabs();
+            renderAccountantTable();
+            renderProducts();
+            await pushCloud('pos_categories', categoriesList);
+            await pushCloud('pos_products', productsList);
+            alert(`Đã xóa phân loại [${catName}]!`);
+        }
+
+        function removeVietnameseTones(str) {
+            return str.normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+                .replace(/[^a-zA-Z0-9\s\-_]/g, '')
+                .trim();
+        }
+
+        function parseVietQRPayload(payload) {
+            function parseTLV(str) {
+                const map = {};
+                let i = 0;
+                while (i + 4 <= str.length) {
+                    const tag = str.substring(i, i + 2);
+                    const len = parseInt(str.substring(i + 2, i + 4), 10);
+                    if (isNaN(len) || i + 4 + len > str.length) break;
+                    map[tag] = str.substring(i + 4, i + 4 + len);
+                    i += 4 + len;
+                }
+                return map;
+            }
+            const root = parseTLV(payload);
+            const merchantInfo = root['38'] || root['26'];
+            if (!merchantInfo) return null;
+            const sub38 = parseTLV(merchantInfo);
+            if (!sub38['01']) return null;
+            const bankSub = parseTLV(sub38['01']);
+            const bankBin = bankSub['00'] || '';
+            const accountNo = bankSub['01'] || '';
+            return (bankBin && accountNo) ? { bankBin, accountNo } : null;
+        }
+
+        function buildDynamicVietQRUrl(amount, contentText) {
+            if (qrConfig.bankBin && qrConfig.accountNo) {
+                const cleanInfo = encodeURIComponent(removeVietnameseTones(contentText));
+                const cleanName = encodeURIComponent(removeVietnameseTones(qrConfig.note || ''));
+                return `https://img.vietqr.io/image/${qrConfig.bankBin}-${qrConfig.accountNo}-compact2.png?amount=${amount}&addInfo=${cleanInfo}&accountName=${cleanName}`;
+            }
+            return qrConfig.img;
+        }
+
+        function toggleLeftSidebar() {
+            document.getElementById('leftSidebar').classList.toggle('open');
+            document.getElementById('sidebarBackdrop').classList.toggle('show');
+        }
+        function closeLeftSidebar() {
+            document.getElementById('leftSidebar').classList.remove('open');
+            document.getElementById('sidebarBackdrop').classList.remove('show');
+        }
+
+        function selectSidebarRole(role) {
+            closeLeftSidebar();
+            switchRoleView(role);
+        }
+
+        async function pushCloud(key, value) {
+            isWritingCloud = true;
+            const badge = document.getElementById('cloudSyncBadge');
+            if (badge) badge.innerHTML = '<i class="fa-solid fa-arrows-rotate fa-spin"></i> Đang lưu...';
+            try {
+                await fetch(`${DB_URL}/${key}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(value)
+                });
+                if (badge) badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Đã đồng bộ';
+            } catch (e) {
+                if (badge) badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Lỗi mạng';
+            } finally {
+                isWritingCloud = false;
+            }
+        }
+
+        async function syncFromCloud(isFirstLoad = false) {
+            if ((isWritingCloud || isEditingNote) && !isFirstLoad) return;
+            try {
+                const res = await fetch(`${DB_URL}/.json`);
+                const data = await res.json();
+
+                if (!data) {
+                    if (isFirstLoad) {
+                        await pushCloud('pos_categories', categoriesList);
+                        await pushCloud('pos_products', productsList);
+                        await pushCloud('pos_shop_info', shopInfo);
+                        await pushCloud('pos_qr_config', qrConfig);
+                        await pushCloud('pos_shift', { initialCash, currentCash, shiftQrRevenue });
+                        await pushCloud('pos_table_count', tableCount);
+                        await pushCloud('pos_ordered_items', orderedItemsByTable);
+                        await pushCloud('pos_notified_tables', notifiedTables);
+                    }
+                    return;
+                }
+
+                if (data.pos_categories && Array.isArray(data.pos_categories)) {
+                    categoriesList = data.pos_categories;
+                } else if (isFirstLoad) {
+                    await pushCloud('pos_categories', categoriesList);
+                }
+
+                if (data.pos_products && Array.isArray(data.pos_products)) {
+                    productsList = data.pos_products;
+                } else if (isFirstLoad) {
+                    await pushCloud('pos_products', productsList);
+                }
+
+                if (data.pos_shop_info) {
+                    shopInfo = { ...shopInfo, ...data.pos_shop_info };
+                } else if (isFirstLoad) {
+                    await pushCloud('pos_shop_info', shopInfo);
+                }
+
+                if (data.pos_qr_config) {
+                    qrConfig = { ...qrConfig, ...data.pos_qr_config };
+                } else if (isFirstLoad) {
+                    await pushCloud('pos_qr_config', qrConfig);
+                }
+
+                if (data.pos_shift) {
+                    initialCash = Number(data.pos_shift.initialCash ?? 1000000);
+                    currentCash = Number(data.pos_shift.currentCash ?? 1000000);
+                    shiftQrRevenue = Number(data.pos_shift.shiftQrRevenue ?? 0);
+                } else if (isFirstLoad) {
+                    await pushCloud('pos_shift', { initialCash, currentCash, shiftQrRevenue });
+                }
+
+                if (typeof data.pos_table_count === 'number' && data.pos_table_count >= 1) {
+                    tableCount = data.pos_table_count;
+                } else if (isFirstLoad) {
+                    await pushCloud('pos_table_count', tableCount);
+                }
+
+                if (data.pos_users && Array.isArray(data.pos_users)) {
+                    usersList = data.pos_users;
+                }
+
+                orders = data.pos_orders || {};
+                orderedItemsByTable = data.pos_ordered_items || {};
+                kitchenOrders = data.pos_kitchen_orders || {};
+                notifiedTables = data.pos_notified_tables || {};
+                feedbacksList = Array.isArray(data.pos_feedbacks) ? data.pos_feedbacks : [];
+
+                updateShopDisplay();
+                refreshCategorySelectors();
+                renderCategoryTabs();
+                renderTables();
+                renderOrder();
+                renderCustomerFeedbackList();
+                updateShiftBalanceDisplay();
+
+                if (isFirstLoad || activeRoleView === 'Phục vụ' || activeRoleView === 'Khách hàng') {
+                    renderProducts();
+                }
+                if (activeRoleView === 'Pha chế') renderKitchenView();
+                if (activeRoleView === 'Kế toán') {
+                    renderAccountantCategoryChips();
+                    renderAccountantTable();
+                }
+                if (activeRoleView === 'Quản lý') {
+                    renderManagerUsers();
+                    renderManagerFeedbacks();
+                }
+
+            } catch (err) {
+                console.log('Lỗi đồng bộ:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            setupSidebarByPermission();
+            refreshCategorySelectors();
+            renderCategoryTabs();
+            switchRoleView(activeRoleView);
+            await syncFromCloud(true);
+            setInterval(() => syncFromCloud(false), 2000);
+        });
+
+        window.addEventListener('resize', () => {
+            updateMobileNavVisibility();
+            if (window.innerWidth > 900) {
+                closeLeftSidebar();
+            }
+        });
+
+        /* MODAL THÔNG TIN CÁ NHÂN & NÂNG CẤP GÓI */
+        function openAccountProfileModal() {
+            const matchedUser = usersList.find(u => u && (u.username === loggedInUser || u.role === loggedInRole));
+            const displayUsername = matchedUser ? matchedUser.username : loggedInUser;
+            const displayFullname = matchedUser && matchedUser.fullname ? matchedUser.fullname : loggedInUser;
+            const displayDays = matchedUser && matchedUser.workDays !== undefined ? matchedUser.workDays : '---';
+            const displayRate = matchedUser && matchedUser.dailyRate !== undefined ? Number(matchedUser.dailyRate).toLocaleString('vi-VN') + ' đ' : '---';
+
+            const isOwner = isOwnerUser();
+            const salaryCellHtml = isOwner ? '' : `
+                <div class="profile-cell"><span>Ngày công / Lương ngày</span><strong>${displayDays} ngày • ${displayRate}</strong></div>
+            `;
+
+            document.getElementById('profileInfoBody').innerHTML = `
+                <div class="profile-cell"><span>Tên đăng nhập</span><strong>${displayUsername}</strong></div>
+                <div class="profile-cell"><span>Họ và tên</span><strong>${displayFullname}</strong></div>
+                <div class="profile-cell"><span>Chức vụ tài khoản</span><strong style="color:#fbbf24;">${loggedInRole}</strong></div>
+                <div class="profile-cell"><span>Phân hệ đang mở</span><strong style="color:#34d399;">${activeRoleView}</strong></div>
+                <div class="profile-cell ${isOwner ? 'span-2' : ''}"><span>Gói hệ thống hiện tại</span><strong style="color:#38bdf8;">${shopInfo.plan || 'Gói Cơ Bản'}</strong></div>
+                ${salaryCellHtml}
+            `;
+
+            const upgradeSec = document.getElementById('ownerUpgradeSection');
+            if (isOwner) {
+                upgradeSec.style.display = 'block';
+                refreshPlanCardsUI();
+            } else {
+                upgradeSec.style.display = 'none';
+            }
+
+            document.getElementById('accountProfileModal').style.display = 'flex';
+        }
+        function closeAccountProfileModal() {
+            document.getElementById('accountProfileModal').style.display = 'none';
+        }
+
+        function refreshPlanCardsUI() {
+            const activePlan = shopInfo.plan || 'Gói Cơ Bản';
+            document.getElementById('currentPlanBadge').innerText = activePlan;
+
+            const map = [
+                { id: 'planCard_basic', badge: 'badge_basic', defaultText: 'Tiêu chuẩn', name: 'Gói Cơ Bản' },
+                { id: 'planCard_premium', badge: 'badge_premium', defaultText: 'Khuyên dùng', name: 'Gói Premium' },
+                { id: 'planCard_vip', badge: 'badge_vip', defaultText: 'Đa chi nhánh', name: 'Gói VIP Premium' }
+            ];
+            map.forEach(item => {
+                const card = document.getElementById(item.id);
+                const b = document.getElementById(item.badge);
+                const isCur = item.name === activePlan;
+                if (card) card.classList.toggle('current-plan', isCur);
+                if (b) b.innerText = isCur ? 'Đang sử dụng' : item.defaultText;
+            });
+        }
+
+        async function selectUpgradePlan(planName) {
+            if (!isOwnerUser()) return alert('Chỉ Chủ quán mới có quyền nâng cấp gói dịch vụ!');
+            shopInfo.plan = planName;
+            refreshPlanCardsUI();
+            await pushCloud('pos_shop_info', shopInfo);
+            alert(`Đã kích hoạt / chuyển sang [${planName}] cho quán thành công!`);
+        }
+
+        function setupSidebarByPermission() {
+            const isOwner = isOwnerUser();
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+
+            if (isOwner) {
+                sidebarItems.forEach(item => item.style.display = 'flex');
+                document.getElementById('btnOwnerCreateAcc').style.display = 'flex';
+                document.getElementById('btnManagerAddUser').style.display = 'inline-flex';
+            } else {
+                sidebarItems.forEach(item => {
+                    item.style.display = (item.dataset.role === loggedInRole) ? 'flex' : 'none';
+                });
+                document.getElementById('btnOwnerCreateAcc').style.display = 'none';
+                document.getElementById('btnManagerAddUser').style.display = 'none';
+            }
+
+            const tableCtrl = document.getElementById('tableManageControls');
+            if (tableCtrl) {
+                tableCtrl.style.display = (loggedInRole === 'Khách hàng') ? 'none' : 'flex';
+            }
+        }
+
+        async function addNewTable() {
+            const maxTables = (shopInfo.plan === 'Gói Cơ Bản') ? 7 : 50;
+            if (tableCount >= maxTables) {
+                return alert(shopInfo.plan === 'Gói Cơ Bản'
+                    ? 'Gói Cơ Bản giới hạn tối đa 7 bàn! Hãy nâng cấp Gói Premium (500.000 VNĐ) trong mục thông tin Chủ quán để mở không giới hạn bàn.'
+                    : 'Đã đạt giới hạn tối đa 50 bàn!');
+            }
+            tableCount++;
+            renderTables();
+            await pushCloud('pos_table_count', tableCount);
+        }
+
+        async function removeLastTable() {
+            if (tableCount <= 1) return alert('Quán phải có ít nhất 1 bàn!');
+            const lastTableName = formatTableName(tableCount);
+            const hasActiveOrder = getTableAllItems(lastTableName).length > 0 ||
+                                   (kitchenOrders[lastTableName] && kitchenOrders[lastTableName].length > 0);
+
+            if (hasActiveOrder) {
+                return alert(`Không thể bớt [${lastTableName}] vì bàn này đang có khách gọi món!`);
+            }
+
+            tableCount--;
+            if (currentTable === lastTableName) {
+                selectTable('Bàn 01');
+            }
+            renderTables();
+            await pushCloud('pos_table_count', tableCount);
+        }
+
+        function updateMobileNavVisibility() {
+            const nav = document.getElementById('mobileBottomNav');
+            const isMobile = window.innerWidth <= 900;
+            const rolesWithTabs = ['Thu ngân', 'Phục vụ', 'Khách hàng'];
+            if (isMobile && rolesWithTabs.includes(activeRoleView)) {
+                nav.style.display = 'flex';
+            } else {
+                nav.style.display = 'none';
+            }
+        }
+
+        function switchMobileTab(panelId) {
+            document.querySelectorAll('.mobile-tab-panel').forEach(p => p.classList.remove('mobile-active'));
+            document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+            
+            const targetPanel = document.getElementById(panelId);
+            if (targetPanel) targetPanel.classList.add('mobile-active');
+            
+            const targetBtn = document.querySelector(`.mobile-nav-btn[data-target="${panelId}"]`);
+            if (targetBtn) targetBtn.classList.add('active');
+        }
+
+        function updateShopDisplay() {
+            document.querySelectorAll('.lblShopName').forEach(el => el.innerText = shopInfo.name);
+            document.querySelectorAll('.lblShopAddress').forEach(el => el.innerText = 'ĐC: ' + shopInfo.address);
+            document.querySelectorAll('.lblShopPhone').forEach(el => el.innerText = 'SĐT: ' + shopInfo.phone);
+        }
+
+        function openShopInfoModal() {
+            document.getElementById('cfgShopName').value = shopInfo.name;
+            document.getElementById('cfgShopAddress').value = shopInfo.address;
+            document.getElementById('cfgShopPhone').value = shopInfo.phone;
+            document.getElementById('shopInfoModal').style.display = 'flex';
+        }
+        function closeShopInfoModal() { document.getElementById('shopInfoModal').style.display = 'none'; }
+
+        async function saveShopInfo(e) {
+            e.preventDefault();
+            shopInfo.name = document.getElementById('cfgShopName').value.trim();
+            shopInfo.address = document.getElementById('cfgShopAddress').value.trim();
+            shopInfo.phone = document.getElementById('cfgShopPhone').value.trim();
+            await pushCloud('pos_shop_info', shopInfo);
+            updateShopDisplay();
+            closeShopInfoModal();
+            alert('Đã cập nhật thông tin quán lên Cloud thành công!');
+        }
+
+        function updateShiftBalanceDisplay() {
+            const cashRevenueInShift = Math.max(0, currentCash - initialCash);
+            const totalRevenue = cashRevenueInShift + shiftQrRevenue;
+
+            if (document.getElementById('shiftInitialCashDisplay')) document.getElementById('shiftInitialCashDisplay').innerText = initialCash.toLocaleString('vi-VN') + ' đ';
+            if (document.getElementById('shiftCashDisplay')) document.getElementById('shiftCashDisplay').innerText = currentCash.toLocaleString('vi-VN') + ' đ';
+            if (document.getElementById('shiftQrDisplay')) document.getElementById('shiftQrDisplay').innerText = shiftQrRevenue.toLocaleString('vi-VN') + ' đ';
+            if (document.getElementById('shiftTotalDisplay')) document.getElementById('shiftTotalDisplay').innerText = totalRevenue.toLocaleString('vi-VN') + ' đ';
+        }
+
+        function switchRoleView(role) {
+            activeRoleView = role;
+            const roleTitleText = isOwnerUser() ? `Chủ quán • ${role}` : `${role}`;
+            document.getElementById('roleBadgeText').innerText = roleTitleText;
+
+            document.querySelectorAll('.sidebar-item').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.role === role);
+            });
+
+            const mainLayout = document.getElementById('mainLayout');
+            const colCenter = document.getElementById('colCenter');
+
+            mainLayout.classList.remove('full-width-mode', 'cashier-mode');
+            colCenter.classList.remove('full-screen-mobile');
+            document.getElementById('panelHeaderTitle').style.display = 'flex';
+            document.getElementById('centerTitle').innerHTML = '<i class="fa-solid fa-utensils"></i> Thực Đơn';
+            document.getElementById('menuCategoryTabs').style.display = 'none';
+            document.getElementById('accountantView').style.display = 'none';
+            document.getElementById('kitchenView').style.display = 'none';
+            document.getElementById('managerView').style.display = 'none';
+            document.getElementById('productGridDisplay').style.display = 'none';
+            document.getElementById('cashierShiftBox').style.display = 'none';
+            document.getElementById('customerFeedbackBox').style.display = 'none';
+            document.getElementById('btnConfigQr').style.display = 'none';
+            document.getElementById('btnShopInfo').style.display = 'none';
+            document.getElementById('navTabMenu').style.display = 'flex';
+
+            if (role === 'Thu ngân') {
+                mainLayout.classList.add('cashier-mode');
+                document.getElementById('colTables').style.display = 'flex';
+                colCenter.style.display = 'none';
+                document.getElementById('colOrder').style.display = 'flex';
+                document.getElementById('cashierShiftBox').style.display = 'block';
+                document.getElementById('btnConfigQr').style.display = isOwnerUser() ? 'flex' : 'none';
+                document.getElementById('cashierPayControls').style.display = 'block';
+                document.getElementById('btnSendKitchen').style.display = 'none';
+                document.getElementById('navTabMenu').style.display = 'none';
+                updateShiftBalanceDisplay();
+                switchMobileTab('colTables');
+            } else if (role === 'Kế toán') {
+                mainLayout.classList.add('full-width-mode');
+                colCenter.classList.add('full-screen-mobile');
+                document.getElementById('colTables').style.display = 'none';
+                colCenter.style.display = 'flex';
+                document.getElementById('colOrder').style.display = 'none';
+                document.getElementById('panelHeaderTitle').style.display = 'none';
+                document.getElementById('accountantView').style.display = 'block';
+                refreshCategorySelectors();
+                renderAccountantCategoryChips();
+                renderAccountantTable();
+            } else if (role === 'Pha chế') {
+                mainLayout.classList.add('full-width-mode');
+                colCenter.classList.add('full-screen-mobile');
+                document.getElementById('colTables').style.display = 'none';
+                colCenter.style.display = 'flex';
+                document.getElementById('colOrder').style.display = 'none';
+                document.getElementById('centerTitle').innerHTML = '<i class="fa-solid fa-blender"></i> Khu Vực Pha Chế';
+                document.getElementById('menuTableBadge').style.display = 'none';
+                document.getElementById('kitchenView').style.display = 'block';
+                renderKitchenView();
+            } else if (role === 'Quản lý') {
+                mainLayout.classList.add('full-width-mode');
+                colCenter.classList.add('full-screen-mobile');
+                document.getElementById('colTables').style.display = 'none';
+                colCenter.style.display = 'flex';
+                document.getElementById('colOrder').style.display = 'none';
+                document.getElementById('panelHeaderTitle').style.display = 'none';
+                document.getElementById('managerView').style.display = 'block';
+                document.getElementById('btnShopInfo').style.display = 'flex';
+                renderManagerUsers();
+                renderManagerFeedbacks();
+            } else {
+                document.getElementById('colTables').style.display = 'flex';
+                colCenter.style.display = 'flex';
+                document.getElementById('colOrder').style.display = 'flex';
+                document.getElementById('menuCategoryTabs').style.display = 'flex';
+                document.getElementById('productGridDisplay').style.display = 'block';
+                document.getElementById('menuTableBadge').style.display = 'inline';
+                document.getElementById('btnSendKitchen').style.display = 'block';
+                document.getElementById('cashierPayControls').style.display = 'none';
+                if (role === 'Khách hàng') {
+                    document.getElementById('customerFeedbackBox').style.display = 'block';
+                    renderCustomerFeedbackList();
+                }
+                renderCategoryTabs();
+                renderProducts();
+                switchMobileTab('colTables');
+            }
+
+            renderTables();
+            renderOrder();
+            updateMobileNavVisibility();
+        }
+
+        function renderTables() {
+            const totalLbl = document.getElementById('totalTablesLabel');
+            if (totalLbl) totalLbl.innerText = tableCount;
+
+            const grid = document.getElementById('tableGridDisplay');
+            grid.innerHTML = '';
+            for (let i = 1; i <= tableCount; i++) {
+                const name = formatTableName(i);
+                const tableItems = getTableAllItems(name);
+                const totalQty = tableItems.reduce((sum, item) => sum + (item.qty || 1), 0);
+                const hasCustomer = totalQty > 0;
+                grid.innerHTML += `
+                    <div class="table-card ${name === currentTable ? 'active' : ''} ${hasCustomer ? 'occupied' : ''}" onclick="selectTable('${name}')">
+                        <i class="fa-solid fa-chair" style="font-size:15px; color:${hasCustomer ? '#34d399' : '#f59e0b'}; margin-bottom:4px; display:block;"></i>
+                        <strong style="font-size:14px;">${name}</strong><br>
+                        <small style="color:${hasCustomer ? '#34d399' : 'var(--text-muted)'};">${hasCustomer ? `Có khách (${totalQty} món)` : 'Trống'}</small>
+                    </div>`;
+            }
+        }
+
+        function selectTable(name) {
+            currentTable = name;
+            document.getElementById('selectedTableName').innerText = name;
+            document.getElementById('mobileCurrentTableLabel').innerText = name;
+            document.getElementById('menuTableBadge').innerText = name;
+            renderTables();
+            renderOrder();
+            if (activeRoleView === 'Khách hàng') renderCustomerFeedbackList();
+
+            if (window.innerWidth <= 900) {
+                if (activeRoleView === 'Thu ngân') {
+                    switchMobileTab('colOrder');
+                } else {
+                    switchMobileTab('colCenter');
+                }
+            }
+        }
+
+        function renderCategoryTabs() {
+            const tabsEl = document.getElementById('menuCategoryTabs');
+            if (!tabsEl) return;
+            const cats = ['Tất cả', ...getAllCategories()];
+            if (!cats.includes(activeMenuCategory)) activeMenuCategory = 'Tất cả';
+
+            tabsEl.innerHTML = cats.map(cat => `
+                <button class="cat-pill-btn ${cat === activeMenuCategory ? 'active' : ''}" data-cat="${cat}" onclick="selectMenuCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>
+            `).join('');
+        }
+
+        function selectMenuCategory(cat) {
+            activeMenuCategory = cat;
+            renderCategoryTabs();
+            renderProducts();
+        }
+
+        function renderProductCardHtml(p) {
+            return `
+                <div class="product-card" onclick="addToOrder('${p.name.replace(/'/g, "\\'")}', ${p.price})">
+                    <img src="${p.img || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300'}" alt="${p.name}">
+                    <span class="cat-badge">${p.category || 'Khác'}</span>
+                    <h4>${p.name}</h4>
+                    <span style="color:#34d399; font-weight:700; font-size:13px;">${p.price.toLocaleString('vi-VN')} đ</span>
+                </div>`;
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('productGridDisplay');
+            if (!container) return;
+
+            if (activeMenuCategory === 'Tất cả') {
+                const cats = getAllCategories();
+                const nonEmptyGroups = cats
+                    .map(cat => ({
+                        cat,
+                        items: productsList.filter(p => (p.category || 'Khác').trim() === cat)
+                    }))
+                    .filter(g => g.items.length > 0);
+
+                if (nonEmptyGroups.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:24px;">Chưa có món nào trong thực đơn.</p>';
+                    return;
+                }
+
+                container.innerHTML = nonEmptyGroups.map((group, index) => {
+                    const dividerHtml = index < nonEmptyGroups.length - 1 ? '<hr class="menu-group-divider">' : '';
+                    return `
+                        <div class="menu-group-section">
+                            <div class="menu-group-header">
+                                <span class="menu-group-title"><i class="fa-solid fa-layer-group"></i> ${group.cat}</span>
+                                <span class="menu-group-count">${group.items.length} món</span>
+                            </div>
+                            <div class="product-grid">
+                                ${group.items.map(p => renderProductCardHtml(p)).join('')}
+                            </div>
+                            ${dividerHtml}
+                        </div>`;
+                }).join('');
+                return;
+            }
+
+            const filtered = productsList.filter(p => (p.category || 'Khác').trim() === activeMenuCategory);
+            if (filtered.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:24px;">Chưa có món nào trong mục "${activeMenuCategory}".</p>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="menu-group-section">
+                    <div class="menu-group-header">
+                        <span class="menu-group-title"><i class="fa-solid fa-tag"></i> ${activeMenuCategory}</span>
+                        <span class="menu-group-count">${filtered.length} món</span>
+                    </div>
+                    <div class="product-grid">
+                        ${filtered.map(p => renderProductCardHtml(p)).join('')}
+                    </div>
+                </div>`;
+        }
+
+        async function addToOrder(name, price) {
+            const targetTable = currentTable;
+            if (!orders[targetTable]) orders[targetTable] = [];
+            const existing = orders[targetTable].find(i => i.name === name && (!i.note || i.note.trim() === ''));
+            if (existing) {
+                existing.qty = (existing.qty || 1) + 1;
+            } else {
+                orders[targetTable].push({ name, price, qty: 1, note: '' });
+            }
+            if (notifiedTables[targetTable]) {
+                delete notifiedTables[targetTable];
+            }
+            renderTables();
+            renderOrder();
+            await pushCloud('pos_orders', orders);
+            await pushCloud('pos_notified_tables', notifiedTables);
+        }
+
+        async function changeItemQty(index, delta) {
+            const targetTable = currentTable;
+            const items = orders[targetTable] || [];
+            if (!items[index]) return;
+            items[index].qty = (items[index].qty || 1) + delta;
+            if (items[index].qty <= 0) {
+                items.splice(index, 1);
+            }
+            if (items.length > 0 && notifiedTables[targetTable]) {
+                delete notifiedTables[targetTable];
+            }
+            renderTables();
+            renderOrder();
+            await pushCloud('pos_orders', orders);
+            await pushCloud('pos_notified_tables', notifiedTables);
+        }
+
+        function updateItemNote(index, noteValue) {
+            const targetTable = currentTable;
+            const items = orders[targetTable] || [];
+            if (!items[index]) return;
+            items[index].note = noteValue;
+
+            if (notifiedTables[targetTable]) {
+                delete notifiedTables[targetTable];
+                updateKitchenNotifyButtonState(targetTable);
+            }
+
+            if (noteSaveTimer) clearTimeout(noteSaveTimer);
+            noteSaveTimer = setTimeout(async () => {
+                await pushCloud('pos_orders', orders);
+                await pushCloud('pos_notified_tables', notifiedTables);
+            }, 400);
+        }
+
+        function renderOrder() {
+            updateKitchenNotifyButtonState(currentTable);
+            if (isEditingNote) return;
+
+            const container = document.getElementById('orderItemsDisplay');
+            const pendingItems = Array.isArray(orders[currentTable]) ? orders[currentTable] : [];
+            const placedItems = Array.isArray(orderedItemsByTable[currentTable]) ? orderedItemsByTable[currentTable] : [];
+
+            let total = 0;
+            let totalQty = 0;
+            let html = '';
+
+            if (pendingItems.length === 0 && placedItems.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:var(--text-muted); font-size:13px; margin-top:16px;">Chưa có món nào được chọn.</p>';
+                document.getElementById('grandTotalText').innerText = '0 đ';
+                document.getElementById('mobileOrderBadge').style.display = 'none';
+                return;
+            }
+
+            // PHẦN TRÊN: MÓN ĐANG ĐẶT
+            html += `
+                <div class="order-section-label pending-label">
+                    <span><i class="fa-solid fa-cart-plus"></i> Món đang đặt</span>
+                    <span>${pendingItems.reduce((s, i) => s + (i.qty || 1), 0)} món</span>
+                </div>`;
+
+            if (pendingItems.length === 0) {
+                html += '<p style="text-align:center; color:var(--text-muted); font-size:12px; padding:8px 4px 10px;">Không có món mới đang chờ thông báo.</p>';
+            } else {
+                pendingItems.forEach((item, idx) => {
+                    const qty = item.qty || 1;
+                    const lineTotal = item.price * qty;
+                    const safeNote = (item.note || '').replace(/"/g, '"');
+                    total += lineTotal;
+                    totalQty += qty;
+
+                    html += `
+                        <div class="order-row">
+                            <div class="order-row-top">
+                                <div class="order-row-info">
+                                    <span class="item-name">${item.name}</span>
+                                    <span class="item-unit-price">${item.price.toLocaleString('vi-VN')} đ / món</span>
+                                </div>
+                                <div class="qty-controls">
+                                    <button class="qty-btn minus" onclick="changeItemQty(${idx}, -1)">-</button>
+                                    <span class="qty-val">${qty}</span>
+                                    <button class="qty-btn" onclick="changeItemQty(${idx}, 1)">+</button>
+                                </div>
+                                <div class="order-row-total">${lineTotal.toLocaleString('vi-VN')} đ</div>
+                            </div>
+                            <div class="order-note-box">
+                                <i class="fa-solid fa-note-sticky"></i>
+                                <input
+                                    type="text"
+                                    class="order-note-input"
+                                    value="${safeNote}"
+                                    placeholder="Ghi chú cho pha chế (VD: ít đường, không đá, nóng...)"
+                                    onfocus="isEditingNote = true"
+                                    onblur="isEditingNote = false; pushCloud('pos_orders', orders)"
+                                    oninput="updateItemNote(${idx}, this.value)"
+                                >
+                            </div>
+                        </div>`;
+                });
+            }
+
+            // PHẦN DƯỚI: MÓN ĐÃ ĐẶT (ĐÃ THÔNG BÁO KHU CHẾ BIẾN)
+            if (placedItems.length > 0) {
+                html += `
+                    <div class="order-section-label ordered-label">
+                        <span><i class="fa-solid fa-check-circle"></i> Món đã đặt</span>
+                        <span>${placedItems.reduce((s, i) => s + (i.qty || 1), 0)} món</span>
+                    </div>`;
+
+                placedItems.forEach(item => {
+                    const qty = item.qty || 1;
+                    const lineTotal = item.price * qty;
+                    const noteText = (item.note || '').trim();
+                    total += lineTotal;
+                    totalQty += qty;
+
+                    html += `
+                        <div class="order-row ordered-row">
+                            <div class="order-row-top">
+                                <div class="order-row-info">
+                                    <span class="item-name">${item.name}</span>
+                                    <span class="item-unit-price">${item.price.toLocaleString('vi-VN')} đ / món</span>
+                                </div>
+                                <span class="ordered-qty-pill">x${qty}</span>
+                                <div class="order-row-total">${lineTotal.toLocaleString('vi-VN')} đ</div>
+                            </div>
+                            ${noteText ? `<div class="ordered-note-text"><i class="fa-solid fa-comment-dots"></i> Ghi chú: ${noteText}</div>` : ''}
+                        </div>`;
+                });
+            }
+
+            container.innerHTML = html;
+            document.getElementById('grandTotalText').innerText = total.toLocaleString('vi-VN') + ' đ';
+
+            const badge = document.getElementById('mobileOrderBadge');
+            if (totalQty > 0) {
+                badge.style.display = 'inline-block';
+                badge.innerText = totalQty;
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        /* KẾ TOÁN: THÊM, SỬA, XÓA MÓN & PHÂN LOẠI */
+        async function addNewProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('newProdName').value.trim();
+            const category = document.getElementById('newProdCategoryInput').value.trim() || document.getElementById('newProdCategorySelect').value || 'Khác';
+            const cost = parseInt(document.getElementById('newProdCost').value) || 0;
+            const price = parseInt(document.getElementById('newProdPrice').value) || 0;
+            const imgInput = document.getElementById('newProdImg').value.trim();
+            const img = imgInput || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300';
+
+            if (!name || price <= 0) return alert('Vui lòng nhập tên món và giá bán hợp lệ!');
+
+            if (!categoriesList.includes(category)) {
+                categoriesList.push(category);
+                await pushCloud('pos_categories', categoriesList);
+            }
+
+            productsList.push({ name, category, cost, price, img });
+            await pushCloud('pos_products', productsList);
+
+            document.getElementById('newProdName').value = '';
+            document.getElementById('newProdCost').value = '';
+            document.getElementById('newProdPrice').value = '';
+            document.getElementById('newProdImg').value = '';
+
+            refreshCategorySelectors();
+            renderAccountantCategoryChips();
+            renderCategoryTabs();
+            renderAccountantTable();
+            renderProducts();
+            alert(`Đã thêm món [${name}] vào mục [${category}] thành công!`);
+        }
+
+        async function deleteProductItem(idx) {
+            const prod = productsList[idx];
+            if (!prod) return;
+            const ok = confirm(`Bạn có chắc chắn muốn XÓA món [${prod.name}] khỏi thực đơn không?`);
+            if (!ok) return;
+
+            productsList.splice(idx, 1);
+            await pushCloud('pos_products', productsList);
+            renderCategoryTabs();
+            renderAccountantTable();
+            renderProducts();
+            alert(`Đã xóa món [${prod.name}]!`);
+        }
+
+        function renderAccountantTable() {
+            const tbody = document.getElementById('accountantProductTableBody');
+            tbody.innerHTML = '';
+
+            productsList.forEach((p, idx) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="text-align:center;"><img src="${p.img || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300'}" style="width:46px; height:46px; object-fit:cover; border-radius:8px;"></td>
+                        <td><strong>${p.name}</strong></td>
+                        <td><span class="cat-badge" style="margin-bottom:0;">${p.category || 'Khác'}</span></td>
+                        <td style="color:var(--text-muted);">${(p.cost || 8000).toLocaleString('vi-VN')} đ</td>
+                        <td style="color:#34d399; font-weight:700;">${p.price.toLocaleString('vi-VN')} đ</td>
+                        <td style="text-align:center;">
+                            <div class="action-btn-group" style="justify-content:center;">
+                                <button onclick="openEditProductModal(${idx})" style="padding:6px 10px; background:#d97706; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:700; font-size:12px;">
+                                    <i class="fa-solid fa-pen"></i> Sửa
+                                </button>
+                                <button class="btn-prod-del" onclick="deleteProductItem(${idx})" title="Xóa món">
+                                    <i class="fa-solid fa-trash"></i> Xóa
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function openEditProductModal(idx) {
+            refreshCategorySelectors();
+            const prod = productsList[idx];
+            const catVal = prod.category || 'Cà phê';
+            document.getElementById('editProdIndex').value = idx;
+            document.getElementById('editProdName').value = prod.name;
+            document.getElementById('editProdCategoryInput').value = catVal;
+
+            const sel = document.getElementById('editProdCategorySelect');
+            const existsInSel = Array.from(sel.options).some(opt => opt.value === catVal);
+            if (existsInSel) sel.value = catVal;
+
+            document.getElementById('editProdImg').value = prod.img || '';
+            document.getElementById('editProdCost').value = prod.cost || 8000;
+            document.getElementById('editProdPrice').value = prod.price;
+            document.getElementById('editProductModal').style.display = 'flex';
+        }
+        function closeEditProductModal() { document.getElementById('editProductModal').style.display = 'none'; }
+
+        async function saveEditProduct(e) {
+            e.preventDefault();
+            const idx = document.getElementById('editProdIndex').value;
+            const newCat = document.getElementById('editProdCategoryInput').value.trim() || 'Khác';
+
+            if (!categoriesList.includes(newCat)) {
+                categoriesList.push(newCat);
+                await pushCloud('pos_categories', categoriesList);
+            }
+
+            productsList[idx].name = document.getElementById('editProdName').value.trim();
+            productsList[idx].category = newCat;
+            productsList[idx].img = document.getElementById('editProdImg').value.trim() || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=300';
+            productsList[idx].cost = parseInt(document.getElementById('editProdCost').value) || 0;
+            productsList[idx].price = parseInt(document.getElementById('editProdPrice').value) || 0;
+
+            await pushCloud('pos_products', productsList);
+            refreshCategorySelectors();
+            renderAccountantCategoryChips();
+            renderCategoryTabs();
+            renderAccountantTable();
+            renderProducts();
+            closeEditProductModal();
+            alert('Đã cập nhật thông tin & phân loại món lên Cloud thành công!');
+        }
+
+        /* KHÁCH HÀNG GỬI FEEDBACK / KHIẾU NẠI & QUẢN LÝ CHĂM SÓC KHIẾU NẠI */
+        async function submitCustomerFeedback() {
+            const type = document.getElementById('feedbackType').value;
+            const content = document.getElementById('feedbackContentInput').value.trim();
+            if (!content) return alert('Vui lòng nhập nội dung góp ý hoặc khiếu nại trước khi gửi!');
+
+            const newFeedback = {
+                id: Date.now(),
+                table: currentTable,
+                type,
+                content,
+                status: 'Chờ xử lý',
+                managerNote: '',
+                createdAt: new Date().toLocaleString('vi-VN')
+            };
+
+            feedbacksList.unshift(newFeedback);
+            document.getElementById('feedbackContentInput').value = '';
+            renderCustomerFeedbackList();
+            await pushCloud('pos_feedbacks', feedbacksList);
+            alert(`Đã gửi phản hồi [${type}] từ ${currentTable} tới quán. Quản lý sẽ hỗ trợ bạn ngay!`);
+        }
+
+        function renderCustomerFeedbackList() {
+            const box = document.getElementById('customerFeedbackStatusList');
+            if (!box) return;
+            const tableFeedbacks = feedbacksList.filter(f => f.table === currentTable).slice(0, 3);
+            if (tableFeedbacks.length === 0) {
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = tableFeedbacks.map(f => `
+                <div style="font-size:11px; background:var(--bg-base); padding:7px 9px; border-radius:8px; margin-bottom:5px; border:1px solid var(--border-subtle);">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                        <strong style="color:#fbbf24;">${f.type}</strong>
+                        <span style="color:${f.status === 'Đã xử lý' ? '#34d399' : '#38bdf8'}; font-weight:700;">${f.status}</span>
+                    </div>
+                    <div style="color:var(--text-main);">${f.content}</div>
+                    ${f.managerNote ? `<div style="color:#34d399; margin-top:3px;">↳ Quán phản hồi: ${f.managerNote}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderManagerFeedbacks() {
+            const container = document.getElementById('managerFeedbackList');
+            const countLbl = document.getElementById('feedbackCountLabel');
+            if (!container) return;
+
+            const pendingCount = feedbacksList.filter(f => f.status !== 'Đã xử lý').length;
+            if (countLbl) countLbl.innerText = `${pendingCount} chờ xử lý / ${feedbacksList.length} tổng`;
+
+            if (feedbacksList.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted); font-size:13px;">Chưa có khiếu nại hoặc phản hồi nào từ khách hàng.</p>';
+                return;
+            }
+
+            container.innerHTML = feedbacksList.map((f, idx) => {
+                const isResolved = f.status === 'Đã xử lý';
+                const safeReply = (f.managerNote || '').replace(/"/g, '"');
+                return `
+                    <div class="feedback-card ${isResolved ? 'resolved' : ''}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                            <div>
+                                <strong style="color:#fbbf24;">${f.table}</strong> • <strong style="color:#38bdf8;">${f.type}</strong>
+                                <small style="color:var(--text-muted); margin-left:8px;">(${f.createdAt})</small>
+                            </div>
+                            <span class="feedback-status-badge ${isResolved ? 'status-resolved' : 'status-pending'}">${f.status}</span>
+                        </div>
+                        <p style="font-size:13px; color:var(--text-main); margin-bottom:8px;">${f.content}</p>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <input type="text" id="replyInput_${idx}" value="${safeReply}" placeholder="Ghi chú hướng xử lý / phản hồi khách..." style="flex:1; min-width:180px; padding:7px 10px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:8px; color:white; font-size:12px;">
+                            <button onclick="saveFeedbackReply(${idx}, '${isResolved ? 'Chờ xử lý' : 'Đã xử lý'}')" style="padding:7px 12px; background:${isResolved ? '#3f3834' : '#10b981'}; color:${isResolved ? '#e5e7eb' : '#06140e'}; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:12px;">
+                                ${isResolved ? 'Mở Lại Xử Lý' : 'Đánh Dấu Đã Xử Lý'}
+                            </button>
+                            <button class="btn-user-del" onclick="deleteFeedbackItem(${idx})" title="Xóa phản hồi">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        async function saveFeedbackReply(idx, nextStatus) {
+            const item = feedbacksList[idx];
+            if (!item) return;
+            const replyEl = document.getElementById(`replyInput_${idx}`);
+            item.managerNote = replyEl ? replyEl.value.trim() : item.managerNote;
+            item.status = nextStatus;
+
+            renderManagerFeedbacks();
+            await pushCloud('pos_feedbacks', feedbacksList);
+            alert(`Đã cập nhật trạng thái khiếu nại của ${item.table}: [${nextStatus}]!`);
+        }
+
+        async function deleteFeedbackItem(idx) {
+            if (!feedbacksList[idx]) return;
+            if (!confirm('Xóa mục phản hồi/khiếu nại này?')) return;
+            feedbacksList.splice(idx, 1);
+            renderManagerFeedbacks();
+            await pushCloud('pos_feedbacks', feedbacksList);
+        }
+
+        /* CHỈ THÔNG BÁO HÀNG TRÊN (MÓN ĐANG ĐẶT) & CHUYỂN XUỐNG MÓN ĐÃ ĐẶT */
+        async function sendToKitchen() {
+            const targetTable = currentTable;
+            const pendingItems = Array.isArray(orders[targetTable]) ? orders[targetTable] : [];
+            if (pendingItems.length === 0) return alert('Chưa có món mới ở mục Món đang đặt để thông báo!');
+
+            if (!orderedItemsByTable[targetTable]) orderedItemsByTable[targetTable] = [];
+            if (!kitchenOrders[targetTable]) kitchenOrders[targetTable] = [];
+
+            pendingItems.forEach(item => {
+                const qty = item.qty || 1;
+                const cleanNote = (item.note || '').trim();
+
+                // Gộp vào danh sách Món đã đặt của bàn
+                const existingPlaced = orderedItemsByTable[targetTable].find(
+                    p => p.name === item.name && p.price === item.price && (p.note || '').trim() === cleanNote
+                );
+                if (existingPlaced) {
+                    existingPlaced.qty = (existingPlaced.qty || 1) + qty;
+                } else {
+                    orderedItemsByTable[targetTable].push({
+                        name: item.name,
+                        price: item.price,
+                        qty,
+                        note: cleanNote
+                    });
+                }
+
+                // Đẩy sang khu vực Pha chế
+                kitchenOrders[targetTable].push({
+                    name: `${item.name} (x${qty})`,
+                    note: cleanNote,
+                    done: false
+                });
+            });
+
+            // Xóa hàng trên (Món đang đặt) và đánh dấu đã thông báo cho phần hàng trên hiện tại
+            delete orders[targetTable];
+            notifiedTables[targetTable] = true;
+
+            renderTables();
+            renderOrder();
+            if (activeRoleView === 'Pha chế') renderKitchenView();
+
+            await pushCloud('pos_orders', orders);
+            await pushCloud('pos_ordered_items', orderedItemsByTable);
+            await pushCloud('pos_kitchen_orders', kitchenOrders);
+            await pushCloud('pos_notified_tables', notifiedTables);
+
+            alert(`Đã thông báo các món đang đặt của ${targetTable} xuống khu pha chế và chuyển sang mục Món đã đặt!`);
+        }
+
+        function renderKitchenView() {
+            const list = document.getElementById('kitchenTableList');
+            list.innerHTML = '';
+            const tables = Object.keys(kitchenOrders);
+
+            if (tables.length === 0) {
+                list.innerHTML = '<small style="color:var(--text-muted);">Chưa có đơn món nào cần pha chế.</small>';
+                document.getElementById('kitchenSelectedTable').innerText = '---';
+                document.getElementById('kitchenItemDetails').innerHTML = '';
+                document.getElementById('btnCompleteAllTable').style.display = 'none';
+                return;
+            }
+
+            tables.forEach(t => {
+                const pendingCount = kitchenOrders[t].filter(i => !i.done).length;
+                const statusText = pendingCount > 0 ? `Còn ${pendingCount} món` : 'Đã xong hết';
+                list.innerHTML += `
+                    <div class="table-card ${t === activeKitchenTable ? 'active' : ''}" style="margin-bottom:8px; text-align:left; display:flex; justify-content:space-between; align-items:center; padding:10px 12px;" onclick="selectKitchenTable('${t}')">
+                        <strong style="font-size:14px;">${t}</strong>
+                        <span style="font-size:12px; color:${pendingCount > 0 ? '#fbbf24' : '#34d399'};">${statusText}</span>
+                    </div>`;
+            });
+
+            if (!activeKitchenTable || !kitchenOrders[activeKitchenTable]) {
+                activeKitchenTable = tables[0];
+            }
+            selectKitchenTable(activeKitchenTable);
+        }
+
+        function selectKitchenTable(tableName) {
+            activeKitchenTable = tableName;
+            document.getElementById('kitchenSelectedTable').innerText = tableName;
+            document.getElementById('btnCompleteAllTable').style.display = 'inline-block';
+
+            const details = document.getElementById('kitchenItemDetails');
+            details.innerHTML = '';
+
+            const items = kitchenOrders[tableName] || [];
+            items.forEach((item, idx) => {
+                const noteHtml = item.note
+                    ? `<div class="kitchen-note-tag"><i class="fa-solid fa-comment-dots"></i> Ghi chú: ${item.note}</div>`
+                    : '';
+
+                details.innerHTML += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-elevated); padding:12px 14px; margin-bottom:8px; border-radius:12px; border:1px solid var(--border-subtle); gap:8px; flex-wrap:wrap;">
+                        <div>
+                            <span style="font-size:15px; font-weight:700; ${item.done ? 'text-decoration:line-through; color:var(--text-muted);' : 'color:var(--text-main);'}">${item.name}</span>
+                            ${noteHtml}
+                            <div style="font-size:12px; margin-top:4px; color:${item.done ? '#34d399' : '#fbbf24'};">
+                                ${item.done ? '● Đã báo phục vụ mang ra bàn' : '● Đang chờ pha chế'}
+                            </div>
+                        </div>
+                        <button onclick="toggleKitchenItem('${tableName}', ${idx})" style="padding:8px 14px; background:${item.done ? '#3f3834' : '#10b981'}; color:${item.done ? '#a69b93' : '#06140e'}; border:none; border-radius:8px; cursor:pointer; font-weight:800; font-size:12px;">
+                            ${item.done ? '<i class="fa-solid fa-rotate-left"></i> Đã Hoàn Thành' : '<i class="fa-solid fa-bell"></i> Báo Hoàn Thành'}
+                        </button>
+                    </div>`;
+            });
+        }
+
+        async function toggleKitchenItem(tableName, index) {
+            const item = kitchenOrders[tableName][index];
+            item.done = !item.done;
+            renderKitchenView();
+            await pushCloud('pos_kitchen_orders', kitchenOrders);
+            if (item.done) {
+                alert(`Đã thông báo cho Nhân viên phục vụ: Món [${item.name}] của ${tableName} đã hoàn thành!`);
+            }
+        }
+
+        async function completeAllKitchenTable() {
+            if (!activeKitchenTable || !kitchenOrders[activeKitchenTable]) return;
+            kitchenOrders[activeKitchenTable].forEach(item => item.done = true);
+            renderKitchenView();
+            await pushCloud('pos_kitchen_orders', kitchenOrders);
+            alert(`Đã thông báo cho Nhân viên phục vụ: Tất cả món của ${activeKitchenTable} đã hoàn thành!`);
+        }
+
+        function getTodayDateString() {
+            const now = new Date();
+            return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        }
+
+        /* BẢNG QUẢN LÝ NHÂN VIÊN: ẨN TÀI KHOẢN CHỦ QUÁN & CHO PHÉP XÓA CÁC CHỨC VỤ KHÁC */
+        function renderManagerUsers() {
+            const tbody = document.getElementById('managerUserTableBody');
+            tbody.innerHTML = '';
+            const today = getTodayDateString();
+            const canManage = canManageStaffAccounts();
+
+            usersList.forEach((u, idx) => {
+                if (!u || u.role === 'Chủ quán') return;
+
+                const days = u.workDays !== undefined ? Number(u.workDays) : 15;
+                const dailyRate = u.dailyRate !== undefined ? Number(u.dailyRate) : 200000;
+                const totalSalary = days * dailyRate;
+                const isCheckedToday = u.lastCheckInDate === today;
+
+                const staffControls = canManage ? `
+                    <button class="btn-user-edit" onclick="openEditUserModal(${idx})" title="Chỉnh sửa thông tin & lương">
+                        <i class="fa-solid fa-pen"></i> Sửa
+                    </button>
+                    <button class="btn-user-del" onclick="deleteUserAccount(${idx})" title="Xóa tài khoản nhân viên">
+                        <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                ` : '';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${u.username}</strong></td>
+                        <td>${u.fullname || u.username}</td>
+                        <td><span style="color:#f59e0b; font-weight:700;">${u.role}</span></td>
+                        <td><strong>${days} ngày</strong></td>
+                        <td>${dailyRate.toLocaleString('vi-VN')} đ</td>
+                        <td style="color:#34d399; font-weight:700;">${totalSalary.toLocaleString('vi-VN')} đ</td>
+                        <td>
+                            <div class="action-btn-group">
+                                <button class="btn-checkin ${isCheckedToday ? 'checked' : ''}" onclick="checkInUser(${idx})">
+                                    ${isCheckedToday ? '<i class="fa-solid fa-check"></i> Đã Chấm Công' : 'Chấm Công Hôm Nay'}
+                                </button>
+                                ${staffControls}
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function openEditUserModal(idx) {
+            if (!canManageStaffAccounts()) {
+                return alert('Chỉ Chủ quán hoặc Quản lý mới có quyền chỉnh sửa tài khoản nhân viên!');
+            }
+            const u = usersList[idx];
+            if (!u || u.role === 'Chủ quán') return;
+
+            document.getElementById('editUserIndex').value = idx;
+            document.getElementById('editUserUsername').value = u.username;
+            document.getElementById('editUserPassword').value = u.password || '123';
+            document.getElementById('editUserPassword').type = 'password';
+            document.getElementById('editUserFullname').value = u.fullname || u.username;
+            document.getElementById('editUserRole').value = u.role || 'Phục vụ';
+            document.getElementById('editUserWorkDays').value = u.workDays !== undefined ? u.workDays : 15;
+            document.getElementById('editUserDailyRate').value = u.dailyRate !== undefined ? u.dailyRate : 200000;
+
+            document.getElementById('editUserUsername').readOnly = false;
+            document.getElementById('editUserRole').disabled = false;
+
+            document.getElementById('editUserModal').style.display = 'flex';
+        }
+        function closeEditUserModal() { document.getElementById('editUserModal').style.display = 'none'; }
+
+        async function saveEditUser(e) {
+            e.preventDefault();
+            if (!canManageStaffAccounts()) {
+                return alert('Chỉ Chủ quán hoặc Quản lý mới có quyền chỉnh sửa tài khoản!');
+            }
+
+            const idx = parseInt(document.getElementById('editUserIndex').value);
+            const targetUser = usersList[idx];
+            if (!targetUser || targetUser.role === 'Chủ quán') return;
+
+            const newUsername = document.getElementById('editUserUsername').value.trim();
+            const newPassword = document.getElementById('editUserPassword').value.trim();
+            const newFullname = document.getElementById('editUserFullname').value.trim();
+            const newRole = document.getElementById('editUserRole').value;
+            const newWorkDays = parseInt(document.getElementById('editUserWorkDays').value) || 0;
+            const newDailyRate = parseInt(document.getElementById('editUserDailyRate').value) || 0;
+
+            const isDuplicate = usersList.some((u, i) => u && i !== idx && u.username === newUsername);
+            if (isDuplicate) {
+                return alert(`Tên đăng nhập [${newUsername}] đã tồn tại, vui lòng chọn tên khác!`);
+            }
+
+            usersList[idx].username = newUsername;
+            usersList[idx].password = newPassword;
+            usersList[idx].fullname = newFullname;
+            usersList[idx].role = newRole;
+            usersList[idx].workDays = newWorkDays;
+            usersList[idx].dailyRate = newDailyRate;
+
+            closeEditUserModal();
+            renderManagerUsers();
+            await pushCloud('pos_users', usersList);
+            alert(`Đã cập nhật thông tin tài khoản [${newUsername}] lên Cloud thành công!`);
+        }
+
+        async function deleteUserAccount(idx) {
+            if (!canManageStaffAccounts()) {
+                return alert('Chỉ Chủ quán hoặc Quản lý mới có quyền xóa tài khoản nhân viên!');
+            }
+            const u = usersList[idx];
+            if (!u) return;
+
+            if (u.role === 'Chủ quán') {
+                return alert('Không thể xóa tài khoản Chủ quán!');
+            }
+            if (u.username === loggedInUser) {
+                return alert('Không thể xóa tài khoản đang đăng nhập!');
+            }
+
+            const ok = confirm(`Bạn có chắc chắn muốn XÓA tài khoản nhân viên [${u.username}] (${u.role}) không?`);
+            if (!ok) return;
+
+            usersList.splice(idx, 1);
+            renderManagerUsers();
+            await pushCloud('pos_users', usersList);
+            alert(`Đã xóa tài khoản [${u.username}] khỏi hệ thống!`);
+        }
+
+        async function checkInUser(idx) {
+            const today = getTodayDateString();
+            const currentDays = usersList[idx].workDays !== undefined ? Number(usersList[idx].workDays) : 15;
+            const userNameDisplay = usersList[idx].fullname || usersList[idx].username;
+
+            if (usersList[idx].lastCheckInDate !== today) {
+                usersList[idx].workDays = currentDays + 1;
+                usersList[idx].lastCheckInDate = today;
+                renderManagerUsers();
+                await pushCloud('pos_users', usersList);
+                alert(`Đã chấm công hôm nay cho [${userNameDisplay}]!`);
+            } else {
+                usersList[idx].workDays = Math.max(0, currentDays - 1);
+                usersList[idx].lastCheckInDate = null;
+                renderManagerUsers();
+                await pushCloud('pos_users', usersList);
+                alert(`Đã hủy chấm công hôm nay cho [${userNameDisplay}]!`);
+            }
+        }
+
+        function printCustomerBill() {
+            const items = getTableAllItems(currentTable);
+            if (items.length === 0) return alert('Bàn chưa có đơn món để in bill!');
+            
+            document.getElementById('billTableName').innerText = currentTable;
+            document.getElementById('billDate').innerText = new Date().toLocaleString('vi-VN');
+            
+            const bItems = document.getElementById('billItems');
+            bItems.innerHTML = '';
+            let total = 0;
+            items.forEach(i => {
+                const qty = i.qty || 1;
+                const lineTotal = i.price * qty;
+                const noteText = (i.note || '').trim();
+                total += lineTotal;
+                bItems.innerHTML += `
+                    <div style="margin-bottom:6px;">
+                        <div style="display:flex; justify-content:space-between;"><span>${i.name} x${qty}</span><span>${lineTotal.toLocaleString('vi-VN')} đ</span></div>
+                        ${noteText ? `<div style="font-size:11px; font-style:italic;">* Note: ${noteText}</div>` : ''}
+                    </div>`;
+            });
+            document.getElementById('billTotal').innerText = total.toLocaleString('vi-VN') + ' đ';
+
+            document.getElementById('printBillArea').classList.add('printing');
+            document.getElementById('printStockArea').classList.remove('printing');
+            window.print();
+            document.getElementById('printBillArea').classList.remove('printing');
+        }
+
+        function printStockReceipt() {
+            const sup = document.getElementById('supplierName').value.trim();
+            const item = document.getElementById('importItem').value.trim();
+            const qty = parseInt(document.getElementById('importQty').value) || 0;
+            const price = parseInt(document.getElementById('importPrice').value) || 0;
+
+            if (!sup || !item || qty <= 0 || price <= 0) return alert('Vui lòng nhập đầy đủ thông tin phiếu nhập hàng!');
+
+            document.getElementById('stSupplier').innerText = sup;
+            document.getElementById('stDate').innerText = new Date().toLocaleString('vi-VN');
+            document.getElementById('stBody').innerHTML = `
+                <tr>
+                    <td style="padding:8px;">${item}</td>
+                    <td style="padding:8px; text-align:center;">${qty}</td>
+                    <td style="padding:8px; text-align:right;">${price.toLocaleString('vi-VN')} đ</td>
+                    <td style="padding:8px; text-align:right;">${(qty * price).toLocaleString('vi-VN')} đ</td>
+                </tr>`;
+
+            document.getElementById('printStockArea').classList.add('printing');
+            document.getElementById('printBillArea').classList.remove('printing');
+            window.print();
+            document.getElementById('printStockArea').classList.remove('printing');
+        }
+
+        async function clearTableOrderData(tableName) {
+            delete orders[tableName];
+            delete orderedItemsByTable[tableName];
+            delete kitchenOrders[tableName];
+            delete notifiedTables[tableName];
+            renderTables();
+            renderOrder();
+
+            await pushCloud('pos_orders', orders);
+            await pushCloud('pos_ordered_items', orderedItemsByTable);
+            await pushCloud('pos_kitchen_orders', kitchenOrders);
+            await pushCloud('pos_notified_tables', notifiedTables);
+        }
+
+        async function checkoutCash() {
+            const items = getTableAllItems(currentTable);
+            if (items.length === 0) return alert('Bàn trống, chưa có món để thanh toán!');
+
+            const orderTotal = items.reduce((sum, item) => sum + item.price * (item.qty || 1), 0);
+            currentCash += orderTotal;
+            updateShiftBalanceDisplay();
+
+            await pushCloud('pos_shift', { initialCash, currentCash, shiftQrRevenue });
+            await clearTableOrderData(currentTable);
+
+            alert(`Thanh toán TIỀN MẶT thành công ${currentTable}!\n- Số tiền nhận: ${orderTotal.toLocaleString('vi-VN')} đ\n- Tiền mặt hiện có trong két: ${currentCash.toLocaleString('vi-VN')} đ`);
+        }
+
+        function openQrPaymentModal() {
+            const items = getTableAllItems(currentTable);
+            if (items.length === 0) return alert('Bàn trống, chưa có món để thanh toán!');
+
+            const orderTotal = items.reduce((sum, item) => sum + item.price * (item.qty || 1), 0);
+            const prefix = (qrConfig.prefix || 'Thanh toan').trim();
+            const transferContent = removeVietnameseTones(`${prefix} ${currentTable} ${shopInfo.name}`);
+            const dynamicQrUrl = buildDynamicVietQRUrl(orderTotal, transferContent);
+
+            document.getElementById('qrModalTable').innerText = currentTable;
+            document.getElementById('qrModalAmount').innerText = orderTotal.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('qrModalNote').innerText = transferContent;
+            document.getElementById('qrPaymentImg').src = dynamicQrUrl;
+            document.getElementById('qrBankText').innerText = qrConfig.note;
+
+            const btnChangeQr = document.getElementById('btnChangeQrInModal');
+            if (btnChangeQr) {
+                btnChangeQr.style.display = isOwnerUser() ? 'block' : 'none';
+            }
+
+            document.getElementById('qrPaymentModal').style.display = 'flex';
+        }
+        function closeQrPaymentModal() { document.getElementById('qrPaymentModal').style.display = 'none'; }
+
+        async function confirmQrCheckout() {
+            const items = getTableAllItems(currentTable);
+            if (items.length === 0) return closeQrPaymentModal();
+
+            const orderTotal = items.reduce((sum, item) => sum + item.price * (item.qty || 1), 0);
+            shiftQrRevenue += orderTotal;
+            updateShiftBalanceDisplay();
+
+            closeQrPaymentModal();
+            await pushCloud('pos_shift', { initialCash, currentCash, shiftQrRevenue });
+            await clearTableOrderData(currentTable);
+
+            alert(`Thanh toán QR / CHUYỂN KHOẢN thành công ${currentTable}!\n- Số tiền CK nhận: ${orderTotal.toLocaleString('vi-VN')} đ\n- Tổng tiền QR / CK trong ca: ${shiftQrRevenue.toLocaleString('vi-VN')} đ`);
+        }
+
+        function openEditShiftModal() {
+            document.getElementById('inpInitialCash').value = initialCash;
+            document.getElementById('inpCurrentCash').value = currentCash;
+            document.getElementById('inpQrRevenue').value = shiftQrRevenue;
+            document.getElementById('editShiftModal').style.display = 'flex';
+        }
+        function closeEditShiftModal() { document.getElementById('editShiftModal').style.display = 'none'; }
+
+        async function saveEditShift(e) {
+            e.preventDefault();
+            initialCash = parseInt(document.getElementById('inpInitialCash').value) || 0;
+            currentCash = parseInt(document.getElementById('inpCurrentCash').value) || 0;
+            shiftQrRevenue = parseInt(document.getElementById('inpQrRevenue').value) || 0;
+
+            updateShiftBalanceDisplay();
+            closeEditShiftModal();
+            await pushCloud('pos_shift', { initialCash, currentCash, shiftQrRevenue });
+            alert('Đã cập nhật lại các chỉ số tiền trong ca lên Cloud!');
+        }
+
+        function openQrConfigModal() {
+            if (!isOwnerUser()) {
+                return alert('Chỉ Chủ quán mới có quyền cài đặt hoặc thay đổi mã QR thanh toán!');
+            }
+            document.getElementById('cfgQrNote').value = qrConfig.note || '';
+            document.getElementById('cfgBankBin').value = qrConfig.bankBin || '';
+            document.getElementById('cfgAccountNo').value = qrConfig.accountNo || '';
+            document.getElementById('cfgTransferPrefix').value = qrConfig.prefix || 'Thanh toan';
+            document.getElementById('cfgQrPreview').src = qrConfig.img || '';
+            document.getElementById('qrScanStatus').innerText = (qrConfig.bankBin && qrConfig.accountNo)
+                ? `Đã nhận diện STK: ${qrConfig.accountNo} (Tự động điền tiền & nội dung CK)`
+                : 'Tải ảnh QR ngân hàng lên để hệ thống tự động nhúng số tiền khi thanh toán.';
+            document.getElementById('qrConfigModal').style.display = 'flex';
+        }
+        function closeQrConfigModal() { document.getElementById('qrConfigModal').style.display = 'none'; }
+
+        function handleQrFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const statusEl = document.getElementById('qrScanStatus');
+            statusEl.style.color = '#fbbf24';
+            statusEl.innerText = 'Đang quét và phân tích dữ liệu từ ảnh QR...';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                document.getElementById('cfgQrPreview').src = dataUrl;
+
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, img.width, img.height);
+
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = window.jsQR ? jsQR(imageData.data, imageData.width, imageData.height) : null;
+
+                    if (code && code.data) {
+                        const parsed = parseVietQRPayload(code.data);
+                        if (parsed) {
+                            document.getElementById('cfgBankBin').value = parsed.bankBin;
+                            document.getElementById('cfgAccountNo').value = parsed.accountNo;
+                            statusEl.style.color = '#34d399';
+                            statusEl.innerText = `✓ Đã trích xuất thành công STK: ${parsed.accountNo} (Mã NH: ${parsed.bankBin})!`;
+                        } else {
+                            statusEl.style.color = '#f87171';
+                            statusEl.innerText = 'Đã đọc được QR nhưng không đúng chuẩn VietQR ngân hàng. Vui lòng chọn Ngân hàng và nhập STK bên dưới.';
+                        }
+                    } else {
+                        statusEl.style.color = '#f87171';
+                        statusEl.innerText = 'Không đọc được mã QR từ ảnh (ảnh mờ hoặc cắt sát viền). Bạn hãy chọn Ngân hàng & nhập STK thủ công bên dưới.';
+                    }
+                };
+                img.src = dataUrl;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveQrConfig(e) {
+            e.preventDefault();
+            if (!isOwnerUser()) {
+                return alert('Chỉ Chủ quán mới có quyền lưu cấu hình mã QR!');
+            }
+            const bankBin = document.getElementById('cfgBankBin').value.trim();
+            const accountNo = document.getElementById('cfgAccountNo').value.trim();
+            const newNote = document.getElementById('cfgQrNote').value.trim();
+            const prefix = document.getElementById('cfgTransferPrefix').value.trim() || 'Thanh toan';
+
+            qrConfig.bankBin = bankBin;
+            qrConfig.accountNo = accountNo;
+            qrConfig.note = newNote || 'Chuyển khoản ngân hàng - CAFE POS';
+            qrConfig.prefix = prefix;
+
+            if (bankBin && accountNo) {
+                qrConfig.img = `https://img.vietqr.io/image/${bankBin}-${accountNo}-compact2.png`;
+            }
+
+            closeQrConfigModal();
+            await pushCloud('pos_qr_config', qrConfig);
+            alert('Đã lưu cấu hình mã QR tự động điền tiền & nội dung chuyển khoản lên Cloud!');
+        }
+
+        function handoverShift() {
+            const cashRevenueInShift = Math.max(0, currentCash - initialCash);
+            const totalShiftRevenue = cashRevenueInShift + shiftQrRevenue;
+
+            alert(
+                `XÁC NHẬN BÀN GIAO CA THU NGÂN!\n` +
+                `- Tiền mặt đầu ca: ${initialCash.toLocaleString('vi-VN')} đ\n` +
+                `- Tiền mặt hiện có bàn giao: ${currentCash.toLocaleString('vi-VN')} đ\n` +
+                `- Tiền QR / Chuyển khoản bàn giao: ${shiftQrRevenue.toLocaleString('vi-VN')} đ\n` +
+                `=> Tổng doanh thu ca ghi nhận: ${totalShiftRevenue.toLocaleString('vi-VN')} đ\n\n` +
+                `(Các chỉ số tiền vẫn được giữ nguyên trên Cloud để ca sau tiếp tục theo dõi)`
+            );
+        }
+
+        function openCreateAccountModal() {
+            if (!isOwnerUser()) {
+                return alert('Chỉ Chủ quán mới có quyền cấp tài khoản mới!');
+            }
+            const staffCount = usersList.filter(u => u && u.role !== 'Chủ quán').length;
+            if (shopInfo.plan === 'Gói Cơ Bản' && staffCount >= 10) {
+                return alert('Gói Cơ Bản (299.000 VNĐ) giới hạn cấp tối đa 10 tài khoản nhân viên! Hãy nâng cấp Gói Premium (500.000 VNĐ) để cấp tài khoản không giới hạn.');
+            }
+            document.getElementById('newAccPassword').type = 'password';
+            document.getElementById('createAccountModal').style.display = 'flex';
+        }
+        function closeCreateAccountModal() { document.getElementById('createAccountModal').style.display = 'none'; }
+
+        async function handleOwnerCreateAccount(e) {
+            e.preventDefault();
+            if (!isOwnerUser()) return;
+
+            const role = document.getElementById('newAccRole').value;
+            const fullname = document.getElementById('newAccFullname').value.trim();
+            const username = document.getElementById('newAccUsername').value.trim();
+            const password = document.getElementById('newAccPassword').value.trim();
+            const dailyRate = parseInt(document.getElementById('newAccDailyRate').value) || 200000;
+
+            if (usersList.some(u => u && u.username === username)) return alert('Tên đăng nhập này đã tồn tại!');
+
+            usersList.push({
+                username,
+                password,
+                role,
+                fullname,
+                workDays: 0,
+                dailyRate,
+                lastCheckInDate: null,
+                createdByOwner: true
+            });
+            await pushCloud('pos_users', usersList);
+            alert(`Chủ quán đã cấp thành công tài khoản [${username}] lên Cloud!`);
+            closeCreateAccountModal();
+            if (document.getElementById('managerView').style.display === 'block') renderManagerUsers();
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('currentRole');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

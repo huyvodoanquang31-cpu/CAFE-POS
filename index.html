@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Đăng Nhập - CAFE POS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+
+        body { 
+            background-color: #1a1a24; 
+            min-height: 100vh; 
+            min-height: 100dvh;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 16px; 
+        }
+
+        .login-container { 
+            display: flex; 
+            width: 1000px; 
+            max-width: 100%; 
+            min-height: 600px; 
+            background: #ffffff; 
+            border-radius: 16px; 
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); 
+            overflow: hidden; 
+        }
+
+        .brand-side { 
+            flex: 1; 
+            background: linear-gradient(135deg, #1e110a 0%, #3a1c09 100%); 
+            color: #ffffff; 
+            padding: 40px 30px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center; 
+        }
+
+        .brand-icon { font-size: 56px; color: #e58e26; margin-bottom: 16px; }
+        .brand-side h1 { font-size: 24px; letter-spacing: 1px; margin-bottom: 8px; color: #f8b739; }
+        .brand-side p { font-size: 13px; color: #d1ccc0; }
+        .sync-badge { margin-top: 16px; font-size: 12px; color: #2ed573; background: rgba(46, 213, 115, 0.12); padding: 6px 14px; border-radius: 20px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        
+        .form-side { 
+            flex: 1.6; 
+            padding: 36px 36px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            min-width: 0;
+        }
+
+        .form-header h2 { font-size: 22px; color: #1e1e2d; margin-bottom: 4px; }
+        .form-header p { font-size: 13px; color: #a1a5b7; }
+        
+        .role-grid-custom { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0; }
+        .role-card-custom { 
+            border: 2px solid #e5e7eb; 
+            background-color: #f9fafb; 
+            border-radius: 10px; 
+            padding: 12px 10px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 10px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            color: #4b5563; 
+            text-align: center; 
+            user-select: none;
+            min-width: 0;
+        }
+        .role-card-custom i { font-size: 18px; flex-shrink: 0; }
+        .role-card-custom span { font-size: 13px; font-weight: 600; }
+        .role-card-custom:hover, .role-card-custom.active { border-color: #e58e26; background-color: #fff8ed; color: #e58e26; }
+        
+        .role-card-custom.owner-card.active { border-color: #d97706; background-color: #fef3c7; color: #b45309; }
+        
+        .role-card-custom.customer-card { grid-column: span 2; border-color: #2ed573; background-color: #f0fdf4; color: #16a34a; }
+        .role-card-custom.customer-card.active { border-color: #22c55e; background-color: #dcfce7; }
+
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+        .input-group input { 
+            width: 100%; 
+            padding: 11px 12px; 
+            border: 1px solid #e5e7eb; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            outline: none; 
+        }
+        .input-group input:focus { border-color: #e58e26; }
+
+        .password-field-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+        .password-field-wrap input {
+            width: 100%;
+            padding-right: 42px !important;
+        }
+        .btn-toggle-pass {
+            position: absolute;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+        }
+        .btn-toggle-pass:hover { color: #e58e26; }
+        
+        .form-options { display: flex; justify-content: flex-end; font-size: 12px; margin-bottom: 10px; }
+        .forgot-pass { color: #e58e26; text-decoration: none; cursor: pointer; font-weight: 600; padding: 4px 0; }
+        
+        .btn-login { 
+            width: 100%; 
+            padding: 14px; 
+            background-color: #e58e26; 
+            color: #ffffff; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 8px; 
+            margin-top: 10px; 
+        }
+        .btn-login:hover { background-color: #d97706; }
+        .btn-login:disabled { opacity: 0.6; cursor: wait; }
+        
+        .custom-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 1000; justify-content: center; align-items: center; padding: 16px; }
+        .custom-modal-content { background: #ffffff; width: 420px; max-width: 100%; border-radius: 12px; padding: 24px; position: relative; }
+        .close-icon { position: absolute; top: 16px; right: 16px; cursor: pointer; color: #a1a5b7; font-size: 18px; padding: 4px; }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; align-items: flex-start; }
+            .login-container { flex-direction: column; min-height: auto; margin: auto 0; }
+            .brand-side { padding: 16px 14px; flex-direction: row; gap: 10px; text-align: left; justify-content: space-between; }
+            .brand-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+            .brand-icon { font-size: 28px; margin-bottom: 0; flex-shrink: 0; }
+            .brand-side h1 { font-size: 16px; margin-bottom: 2px; }
+            .brand-side p { font-size: 11px; }
+            .sync-badge { margin-top: 0; font-size: 10px; padding: 4px 8px; flex-shrink: 0; }
+            .form-side { padding: 18px 16px; }
+            .form-header h2 { font-size: 18px; }
+            .role-grid-custom { gap: 8px; margin: 14px 0; }
+            .role-card-custom { padding: 11px 6px; gap: 6px; }
+            .role-card-custom span { font-size: 12px; }
+            .input-group input { font-size: 16px; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="brand-side">
+            <div class="brand-left">
+                <i class="fa-solid fa-mug-hot brand-icon"></i>
+                <div>
+                    <h1>CAFE POS SYSTEM</h1>
+                    <p>Đồng bộ đa thiết bị PC & Mobile</p>
+                </div>
+            </div>
+            <div class="sync-badge" id="cloudStatus"><i class="fa-solid fa-cloud"></i> Đang kết nối...</div>
+        </div>
+
+        <div class="form-side">
+            <div>
+                <div class="form-header">
+                    <h2>Đăng Nhập Hệ Thống</h2>
+                    <p>Vui lòng chọn chức vụ của bạn để tiếp tục</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="role-grid-custom">
+                        <label class="role-card-custom owner-card">
+                            <input type="radio" name="role" value="Chủ quán" hidden>
+                            <i class="fa-solid fa-crown"></i><span>Chủ quán</span>
+                        </label>
+                        
+                        <label class="role-card-custom active">
+                            <input type="radio" name="role" value="Thu ngân" checked hidden>
+                            <i class="fa-solid fa-cash-register"></i><span>Thu ngân</span>
+                        </label>
+                        
+                        <label class="role-card-custom">
+                            <input type="radio" name="role" value="Kế toán" hidden>
+                            <i class="fa-solid fa-calculator"></i><span>Kế toán</span>
+                        </label>
+
+                        <label class="role-card-custom">
+                            <input type="radio" name="role" value="Phục vụ" hidden>
+                            <i class="fa-solid fa-user-nurse"></i><span>Nhân viên</span>
+                        </label>
+
+                        <label class="role-card-custom">
+                            <input type="radio" name="role" value="Pha chế" hidden>
+                            <i class="fa-solid fa-blender"></i><span>Pha chế</span>
+                        </label>
+                        
+                        <label class="role-card-custom">
+                            <input type="radio" name="role" value="Quản lý" hidden>
+                            <i class="fa-solid fa-user-tie"></i><span>Quản lý</span>
+                        </label>
+
+                        <label class="role-card-custom customer-card">
+                            <input type="radio" name="role" value="Khách hàng" hidden>
+                            <i class="fa-solid fa-utensils"></i><span>Khách gọi món (Tự Order)</span>
+                        </label>
+                    </div>
+
+                    <div id="staffFields">
+                        <div class="input-group">
+                            <label><i class="fa-solid fa-user"></i> Tên đăng nhập</label>
+                            <input type="text" id="username" placeholder="Nhập tài khoản (VD: Quang Huy)" autocomplete="off">
+                        </div>
+                        <div class="input-group">
+                            <label><i class="fa-solid fa-lock"></i> Mật khẩu</label>
+                            <div class="password-field-wrap">
+                                <input type="password" id="password" placeholder="Nhập mật khẩu (VD: 123)">
+                                <button type="button" class="btn-toggle-pass" onclick="togglePass('password', this)" title="Hiện / ẩn mật khẩu">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-options">
+                            <span class="forgot-pass" onclick="openForgotModal()">Quên mật khẩu?</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="btnLoginSubmit">
+                        <span>ĐĂNG NHẬP VÀO CA</span><i class="fa-solid fa-right-to-bracket"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div style="text-align:center; font-size:11px; color:#a1a5b7; margin-top:14px;">CAFE POS v2.5 - Firebase Cloud Sync</div>
+        </div>
+    </div>
+
+    <!-- MODAL QUÊN MẬT KHẨU -->
+    <div id="forgotModal" class="custom-modal">
+        <div class="custom-modal-content">
+            <i class="fa-solid fa-xmark close-icon" onclick="closeForgotModal()"></i>
+            <h3 style="text-align: center; margin-bottom: 14px; color:#1e1e2d;">Cấp Lại Mật Khẩu</h3>
+            <form onsubmit="handleResetPassword(event)">
+                <div class="input-group">
+                    <label>Tên đăng nhập cần cấp lại</label>
+                    <input type="text" id="forgotUsername" required placeholder="Nhập tên đăng nhập">
+                </div>
+                <div class="input-group">
+                    <label>Mật khẩu mới</label>
+                    <div class="password-field-wrap">
+                        <input type="password" id="forgotNewPassword" required placeholder="Nhập mật khẩu mới">
+                        <button type="button" class="btn-toggle-pass" onclick="togglePass('forgotNewPassword', this)" title="Hiện / ẩn mật khẩu">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" id="btnResetSubmit" style="background:#2563eb;">XÁC NHẬN CẤP LẠI MẬT KHẨU</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const DB_URL = "https://pos-cafe-4405e-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+        function togglePass(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const icon = btnEl ? btnEl.querySelector('i') : null;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            if (icon) {
+                icon.classList.toggle('fa-eye', !isHidden);
+                icon.classList.toggle('fa-eye-slash', isHidden);
+            }
+        }
+
+        const defaultAccounts = [
+            { username: 'Quang Huy', password: '123', role: 'Chủ quán', fullname: 'Chủ Quán (Quang Huy)', workDays: 0 },
+            { username: 'thungan', password: '123', role: 'Thu ngân', fullname: 'Nhân Viên Thu Ngân', workDays: 15 },
+            { username: 'phucvu', password: '123', role: 'Phục vụ', fullname: 'Nhân Viên Phục Vụ', workDays: 15 },
+            { username: 'phache', password: '123', role: 'Pha chế', fullname: 'Nhân Viên Pha Chế', workDays: 15 },
+            { username: 'ketoan', password: '123', role: 'Kế toán', fullname: 'Kế Toán Quán', workDays: 15 },
+            { username: 'quanly', password: '123', role: 'Quản lý', fullname: 'Quản Lý Cửa Hàng', workDays: 15 }
+        ];
+
+        async function initCloudUsers() {
+            const statusEl = document.getElementById('cloudStatus');
+            try {
+                const res = await fetch(`${DB_URL}/pos_users.json`);
+                let cloudUsers = await res.json();
+                
+                if (!cloudUsers || !Array.isArray(cloudUsers)) {
+                    cloudUsers = [...defaultAccounts];
+                    await fetch(`${DB_URL}/pos_users.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(cloudUsers)
+                    });
+                }
+                localStorage.setItem('pos_users', JSON.stringify(cloudUsers));
+                statusEl.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Đã đồng bộ Cloud';
+                return cloudUsers;
+            } catch (err) {
+                statusEl.style.color = '#f8b739';
+                statusEl.innerHTML = '<i class="fa-solid fa-wifi"></i> Chế độ Offline';
+                return JSON.parse(localStorage.getItem('pos_users')) || defaultAccounts;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCloudUsers();
+        });
+
+        document.querySelectorAll('.role-card-custom').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.role-card-custom').forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                card.querySelector('input').checked = true;
+                const role = card.querySelector('input').value;
+                
+                const btnSubmit = document.getElementById('btnLoginSubmit');
+                if (role === 'Khách hàng') {
+                    document.getElementById('staffFields').style.display = 'none';
+                    btnSubmit.innerHTML = '<span>TỰ ĐẶT MÓN TẠI BÀN</span> <i class="fa-solid fa-utensils"></i>';
+                    btnSubmit.style.backgroundColor = '#16a34a';
+                } else {
+                    document.getElementById('staffFields').style.display = 'block';
+                    btnSubmit.innerHTML = '<span>ĐĂNG NHẬP VÀO CA</span> <i class="fa-solid fa-right-to-bracket"></i>';
+                    btnSubmit.style.backgroundColor = '#e58e26';
+                }
+            });
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const role = document.querySelector('input[name="role"]:checked').value;
+
+            if (role === 'Khách hàng') {
+                localStorage.setItem('currentUser', 'Khách hàng');
+                localStorage.setItem('currentRole', 'Khách hàng');
+                window.location.href = 'pos.html';
+                return;
+            }
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username || !password) {
+                alert('Vui lòng nhập Tên đăng nhập và Mật khẩu!');
+                return;
+            }
+
+            const btnSubmit = document.getElementById('btnLoginSubmit');
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<span>ĐANG KIỂM TRA...</span>';
+
+            const users = await initCloudUsers();
+            const validUser = users.find(u => u && u.username === username && u.password === password && u.role === role);
+
+            if (!validUser) {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = '<span>ĐĂNG NHẬP VÀO CA</span><i class="fa-solid fa-right-to-bracket"></i>';
+                alert('Đăng nhập thất bại!\nTên đăng nhập, mật khẩu hoặc chức vụ đã chọn không chính xác.');
+                return;
+            }
+
+            localStorage.setItem('currentUser', validUser.fullname || validUser.username);
+            localStorage.setItem('currentRole', validUser.role);
+            window.location.href = 'pos.html';
+        });
+
+        function openForgotModal() { document.getElementById('forgotModal').style.display = 'flex'; }
+        function closeForgotModal() { document.getElementById('forgotModal').style.display = 'none'; }
+
+        async function handleResetPassword(e) {
+            e.preventDefault();
+            const un = document.getElementById('forgotUsername').value.trim();
+            const newPw = document.getElementById('forgotNewPassword').value.trim();
+            const btn = document.getElementById('btnResetSubmit');
+
+            btn.disabled = true;
+            btn.innerText = 'ĐANG CẬP NHẬT...';
+
+            let users = await initCloudUsers();
+            const idx = users.findIndex(u => u && u.username === un);
+
+            if (idx === -1) {
+                btn.disabled = false;
+                btn.innerText = 'XÁC NHẬN CẤP LẠI MẬT KHẨU';
+                alert('Không tìm thấy tên đăng nhập này!');
+                return;
+            }
+
+            users[idx].password = newPw;
+            await fetch(`${DB_URL}/pos_users.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(users)
+            });
+            localStorage.setItem('pos_users', JSON.stringify(users));
+
+            btn.disabled = false;
+            btn.innerText = 'XÁC NHẬN CẤP LẠI MẬT KHẨU';
+            alert(`Đã cấp lại mật khẩu mới cho tài khoản [${un}] lên hệ thống Cloud thành công!`);
+            closeForgotModal();
+        }
+    </script>
+</body>
+</html>
